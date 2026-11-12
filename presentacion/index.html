@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Tetris! — Diseño y Arquitectura</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="footer-brand">Your Tetris! — SIS3407</div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ===================== PORTADA ===================== -->
+      <section id="cover" data-state="is-cover">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <img class="logo" src="img/logo.png" alt="Universidad Anáhuac Mayab">
+            <p class="kicker sec-intro"><b>Proyecto del Segundo Parcial</b> · Ingeniería de Software I</p>
+            <h1>Your Tetris!</h1>
+            <p class="sub">Diseño y arquitectura de software: aplicación práctica de principios y modelos.</p>
+            <div class="meta">
+              <p>Marco Daniel Cruz Ixta · Carola Mera Dragustinovis · Mario Andrés Zaldívar de la Cruz</p>
+              <p class="m">Ingeniería en TI y Negocios Digitales · Mtro. Fabricio Suárez · 13/11/26</p>
+            </div>
+          </div>
+          <div class="cover-right">
+            <div class="well" id="well"></div>
+            <p class="well-cap">Línea completa → se limpia</p>
+          </div>
+        </div>
+        <aside class="notes">Presentación del equipo y del proyecto: una web de Tetris con marcadores compartibles por enlace.</aside>
+      </section>
+
+      <!-- ===================== EQUIPO ===================== -->
+      <section id="team" class="sec-intro">
+        <p class="kicker"><span class="tm" data-s="Z"></span><b>00</b> — El equipo</p>
+        <h2>Quiénes presentamos</h2>
+        <div class="content" style="justify-content:center;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:28px;">
+            <div class="card member">
+              <span class="tm lg" data-s="T" data-c="var(--T)"></span>
+              <h3>Marco Daniel<br>Cruz Ixta</h3>
+              <p class="id">ID 00565494</p>
+            </div>
+            <div class="card member">
+              <span class="tm lg" data-s="S" data-c="var(--S)"></span>
+              <h3>Carola<br>Mera Dragustinovis</h3>
+              <p class="id">ID 00553298</p>
+            </div>
+            <div class="card member">
+              <span class="tm lg" data-s="L" data-c="var(--L)"></span>
+              <h3>Mario Andrés<br>Zaldívar de la Cruz</h3>
+              <p class="id">ID 00586553</p>
+            </div>
+          </div>
+          <p class="text-muted text-sm">Ingeniería en TI y Negocios Digitales · Quinto semestre</p>
+        </div>
+        <aside class="notes">Cada integrante se presenta brevemente (nombre y parte que expone).</aside>
+      </section>
+
+      <!-- ===================== APLICACIÓN ===================== -->
+      <section id="app" class="sec-intro">
+        <p class="kicker"><span class="tm" data-s="Z"></span><b>00</b> — La aplicación y el Parcial 1</p>
+        <h2>Un Tetris donde <span class="hl">tus amigos</span> compiten por el récord</h2>
+        <div class="content">
+          <p class="lead">Un usuario se registra, crea su marcador y comparte un enlace. Quien tenga el enlace juega y compite por el puntaje más alto.</p>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px;">
+            <div class="card bar" style="--sec:var(--I)">
+              <p class="tag">Requisito 1</p>
+              <h3>Juego de Tetris</h3>
+              <p>Funcional y responsivo: caída de piezas y limpieza de líneas.</p>
+            </div>
+            <div class="card bar" style="--sec:var(--S)">
+              <p class="tag">Requisito 2</p>
+              <h3>Marcador</h3>
+              <p>Puntajes en base de datos, ligados al jugador host de cada marcador.</p>
+            </div>
+            <div class="card bar" style="--sec:var(--J)">
+              <p class="tag">Requisito 3</p>
+              <h3>Usuarios</h3>
+              <p>Registro con usuario y contraseña para crear marcadores propios.</p>
+            </div>
+            <div class="card bar" style="--sec:var(--Z)">
+              <p class="tag">Requisito 4</p>
+              <h3>Anti-cheat</h3>
+              <p>Detecta trampa e invalida el puntaje para cuidar la integridad.</p>
+            </div>
+          </div>
+          <div class="card" style="display:flex; gap:22px; align-items:center; margin-top:auto;">
+            <i class="fa-brands fa-jira" style="font-size:26pt; color:var(--J);"></i>
+            <p><strong>Relación con el Parcial 1:</strong> el diseño parte de las Épicas de Jira (<em>Jugabilidad, Diseño, Sistema de usuarios, Sistema de scores, Anticheat</em>) y de sus Versiones MVP, que también definen qué <em>no</em> diseñamos todavía.</p>
+          </div>
+        </div>
+        <aside class="notes">Explicar la idea y conectar con Jira: cada requisito corresponde a una Épica.</aside>
+      </section>
+
+      <!-- ===================== 1. PRINCIPIOS DE DISEÑO ===================== -->
+      <section id="principios" class="sec-1">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>01</b> — Principios de diseño</p>
+        <h2>Separación de responsabilidades: <span class="hl">cinco sistemas</span>, cero traslapes</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:36px; flex:1;">
+            <div class="mod">
+              <div class="row" style="--c:var(--O)"><p>Lógica del juego</p><p>Independiente; solo transmite al servidor lo necesario.</p></div>
+              <div class="row" style="--c:var(--O)"><p>Cálculo de puntaje</p><p>Separado del juego porque se usa en varios lugares.</p></div>
+              <div class="row" style="--c:var(--J)"><p>Anti-cheat</p><p>Server-side; recibe la información del cliente y emite un veredicto.</p></div>
+              <div class="row" style="--c:var(--S)"><p>Marcador</p><p>Server-side; recibe puntaje final + veredicto (vía servidor) y lo guarda.</p></div>
+              <div class="row" style="--c:var(--I)"><p>Usuarios</p><p>Solo registra usuarios y los marcadores que les pertenecen.</p></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card">
+                <p class="tag">Modularidad + alta cohesión</p>
+                <p>Cada módulo hace <strong>una sola cosa</strong> y todo lo de esa cosa vive en él.</p>
+              </div>
+              <div class="card">
+                <p class="tag">Bajo acoplamiento</p>
+                <p>Se comunican con <strong>mensajes mínimos</strong> (puntaje, veredicto, id de marcador), no con su estado interno.</p>
+              </div>
+              <div class="card">
+                <p class="tag">Encapsulamiento</p>
+                <p>El veredicto viaja <strong>dentro del servidor</strong>: el jugador no puede inyectarlo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Cada sistema puede cambiarse sin afectar a los demás; p. ej. el marcador funcionaría con cualquier juego.</aside>
+      </section>
+
+      <!-- ===================== 2. MATRIZ ===================== -->
+      <section id="matriz" class="sec-2">
+        <p class="kicker"><span class="tm" data-s="T"></span><b>02</b> — SOLID · DRY · KISS · YAGNI</p>
+        <h2>Matriz de aplicación</h2>
+        <div class="content" style="margin-top:16px;">
+          <table class="tbl">
+            <thead><tr><th style="width:15%">Principio</th><th style="width:21%">Dónde</th><th style="width:36%">Cómo se aplica</th><th>Qué problema evita</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sym">S</span>Resp. única</td><td>Registro de puntajes</td><td>Solo recibe puntaje, veredicto e id del marcador, y guarda.</td><td>Fallos localizados; reutilizable con cualquier juego.</td></tr>
+              <tr><td><span class="sym">O</span>Abierto/cerrado</td><td>Anti-cheat</td><td>Cada criterio de trampa es un elemento de un arreglo de «criterios a evaluar».</td><td>Añadir o quitar criterios sin tocar los demás.</td></tr>
+              <tr><td><span class="sym">L</span>Liskov</td><td>Piezas I, O, T, S, Z, J, L</td><td>Misma estructura (matriz + orientación); <code>puedeMover</code> y rotar aceptan cualquiera.</td><td><code>if</code> especiales por pieza; tocar el motor al cambiar piezas.</td></tr>
+              <tr><td><span class="sym">I</span>Seg. interfaces</td><td>Módulos de juego y servidor</td><td>El front-end solo conoce lógica, puntaje y <code>GET /scores</code>; el anti-cheat solo expone «validar partida».</td><td>Cambios en anti-cheat o usuarios no rompen el front-end.</td></tr>
+              <tr><td><span class="sym">D</span>Inv. dependencias</td><td>Registro y anti-cheat</td><td>Registro depende de <code>guardarPuntaje</code>/<code>obtenerPuntajes</code>; el anti-cheat recibe acciones, no el WebSocket.</td><td>Cambiar BD o canal sin reescribir; pruebas sin MongoDB.</td></tr>
+              <tr><td><span class="sym" style="width:44px">DRY</span></td><td>Lógica del juego y puntaje</td><td>Módulos ES importados por cliente <em>y</em> servidor.</td><td>Doble mantenimiento y discrepancias que invalidan partidas.</td></tr>
+              <tr><td><span class="sym" style="width:44px">KISS</span></td><td>Arquitectura y colisiones</td><td>Monolito por capas; una sola función <code>puedeMover(x, y, pieza)</code> para mover, rotar y caer.</td><td>Infraestructura y lógica más complejas de lo necesario.</td></tr>
+              <tr><td><span class="sym" style="width:44px;font-size:8.5pt">YAGNI</span></td><td>Alcance del MVP</td><td>Fuera: administración de puntajes y T/Z-spin; anti-cheat como último MVP.</td><td>Diseñar lo que el MVP aún no necesita.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="notes">Recorrer la matriz enfatizando el componente concreto de cada fila.</aside>
+      </section>
+
+      <!-- ===================== 2B. CASO DRY ===================== -->
+      <section id="caso-dry" class="sec-2 case">
+        <p class="kicker"><span class="tm" data-s="T"></span><b>02</b> — Caso 1 · DRY</p>
+        <h2>Diseño a evitar <span class="hl">vs.</span> diseño propuesto</h2>
+        <div class="content">
+          <div class="vs">
+            <div class="block-bad">
+              <p class="tag">Diseño a evitar</p>
+              <div class="mod">
+                <div class="row" style="--c:#B9B3A5; grid-template-columns:1fr;"><p>Lógica de juego + puntaje <span class="text-muted">(front-end)</span></p></div>
+                <div class="row" style="--c:#B9B3A5; grid-template-columns:1fr;"><p>Lógica de juego + puntaje <span class="text-muted">(back-end)</span></p></div>
+              </div>
+              <p class="text-sm" style="margin-top:14px;">La misma lógica escrita dos veces. Cada ajuste se hace en ambos lados y cualquier discrepancia <strong>invalida todas las partidas</strong>.</p>
+            </div>
+            <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="card" style="border-color:var(--T);">
+              <p class="tag" style="color:var(--T)">Diseño propuesto</p>
+              <div class="mod">
+                <div class="row" style="--c:var(--O)"><p>Módulo ES compartido</p><p>Lógica del juego y cálculo de puntaje, en funciones.</p></div>
+                <div class="row" style="--c:var(--I)"><p>Front-end</p><p><code>import</code> → el juego corre en el navegador.</p></div>
+                <div class="row" style="--c:var(--J)"><p>Anti-cheat</p><p><code>import</code> → recrea la partida en el servidor.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="avoids">
+            <span class="pill">Evita</span>
+            <p>Código duplicado y desincronizado. Cliente y servidor tienen <strong>siempre el mismo sistema</strong>; los cambios se hacen en un solo lugar.</p>
+          </div>
+        </div>
+        <aside class="notes">Este caso es la base del anti-cheat: sin lógica idéntica no se podría validar la partida.</aside>
+      </section>
+
+      <!-- ===================== 2C. CASO SRP ===================== -->
+      <section id="caso-srp" class="sec-2 case">
+        <p class="kicker"><span class="tm" data-s="T"></span><b>02</b> — Caso 2 · Responsabilidad única</p>
+        <h2>Un módulo «Partida» que lo hace todo <span class="hl">vs.</span> tres módulos</h2>
+        <div class="content">
+          <div class="vs">
+            <div class="block-bad">
+              <p class="tag">Diseño a evitar</p>
+              <h3 style="margin:6px 0 10px;">Gestión de Partida</h3>
+              <ul style="margin:0; padding-left:18px; list-style:disc;">
+                <li class="text-sm">Ejecuta el juego</li>
+                <li class="text-sm">Revisa criterios de trampa</li>
+                <li class="text-sm">Calcula el puntaje</li>
+                <li class="text-sm">Escribe en MongoDB</li>
+              </ul>
+            </div>
+            <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="card" style="border-color:var(--T);">
+              <p class="tag" style="color:var(--T)">Diseño propuesto</p>
+              <div class="mod">
+                <div class="row" style="--c:var(--O)"><p>Capa del juego</p><p>Solo reglas del juego y puntaje.</p></div>
+                <div class="row" style="--c:var(--J)"><p>Anti-cheat</p><p>Solo valida y emite el veredicto; no guarda.</p></div>
+                <div class="row" style="--c:var(--S)"><p>Registro de puntajes</p><p>Solo guarda si el veredicto es válido; no valida ni juega.</p></div>
+              </div>
+            </div>
+          </div>
+          <div class="avoids">
+            <span class="pill">Evita</span>
+            <p>Un cambio en las reglas de trampa ya no arriesga el guardado; cada módulo se prueba por separado y el registro es <strong>reutilizable con cualquier juego</strong>.</p>
+          </div>
+        </div>
+        <aside class="notes">Mostrar que el diagrama respeta esta separación: el anti-cheat no escribe en la base de datos.</aside>
+      </section>
+
+      <!-- ===================== 2D. YAGNI + KISS ===================== -->
+      <section id="yagni-kiss" class="sec-2">
+        <p class="kicker"><span class="tm" data-s="T"></span><b>02</b> — YAGNI y KISS</p>
+        <h2>Lo que <span class="hl">no</span> diseñamos todavía, y por qué basta con lo simple</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <p class="tag mono text-muted" style="font-size:10pt; letter-spacing:.06em;">YAGNI · LIGADO AL MVP DE JIRA</p>
+              <div class="card bar"><h3>Anti-cheat al final</h3><p>Planeado desde el inicio, pero es el último MVP: no es esencial para jugar.</p></div>
+              <div class="card bar"><h3>Administración de puntajes</h3><p>Útil a futuro; sin ella, la única forma de cambiar el récord es superarlo.</p></div>
+              <div class="card bar"><h3>Combos avanzados (T-spin, Z-spin)</h3><p>Importantes en competitivo; el MVP cubre la jugabilidad básica.</p></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <p class="tag mono text-muted" style="font-size:10pt; letter-spacing:.06em;">KISS · LIGADO A LA ARQUITECTURA</p>
+              <div class="card" style="flex:1; display:flex; flex-direction:column; gap:14px;">
+                <p><i class="fa-solid fa-cube" style="color:var(--J); width:24px;"></i> <strong>Monolito:</strong> un solo despliegue y estado global, suficiente para un equipo de 3 personas.</p>
+                <p><i class="fa-solid fa-layer-group" style="color:var(--J); width:24px;"></i> <strong>Módulos separados:</strong> obligan a escribir código sencillo e intercambiable.</p>
+                <p><i class="fa-solid fa-code" style="color:var(--J); width:24px;"></i> <strong>Una sola función:</strong> <code>puedeMover(x, y, pieza)</code> responde verdadero/falso y sirve para mover, rotar (pieza rotada) y caer (y + 1).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">YAGNI conecta con las versiones de Jira; KISS prepara la justificación de la arquitectura.</aside>
+      </section>
+
+      <!-- ===================== 3. PARADIGMAS ===================== -->
+      <section id="paradigmas" class="sec-3">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>03</b> — Paradigmas de diseño</p>
+        <h2>Una combinación: <span class="hl">funcional</span> para el juego, <span class="hl">objetos</span> para los datos</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px;">
+            <div class="card">
+              <p class="tag">Orientado a objetos</p>
+              <p>Clases con propiedades y métodos; herencia y polimorfismo reducen la repetición.</p>
+            </div>
+            <div class="card">
+              <p class="tag">Funcional</p>
+              <p>Funciones puras y deterministas, datos inmutables y estado externo aislado.</p>
+            </div>
+            <div class="card">
+              <p class="tag">Estructurado</p>
+              <p>Secuencia, selección e iteración; flujo legible de arriba hacia abajo.</p>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; flex:1;">
+            <div class="card bar" style="--sec:var(--S); background:#fff;">
+              <span class="pill" style="--sec:var(--S)">Elegido · Lógica del juego</span>
+              <h3 style="margin-top:12px;">Funcional</h3>
+              <p>Mismo input → mismo output. El anti-cheat existe porque la partida <strong>puede recrearse exactamente</strong> a partir de las acciones. Además, las funciones encajan con los módulos ES compartidos (DRY).</p>
+            </div>
+            <div class="card bar" style="--sec:var(--S); background:#fff;">
+              <span class="pill" style="--sec:var(--S)">Elegido · Usuarios y marcadores</span>
+              <h3 style="margin-top:12px;">Orientado a objetos</h3>
+              <p>Los modelos de MongoDB (Usuario, Marcador, Puntaje) se declaran como objetos de JavaScript, lo que simplifica crear entradas y separar interfaces (ISP).</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">La elección se relaciona con la sección 2: lo funcional habilita DRY y el anti-cheat; los objetos ordenan los modelos.</aside>
+      </section>
+
+      <!-- ===================== 4. ARQUITECTURA ===================== -->
+      <section id="arquitectura" class="sec-4 roomy">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>04</b> — Arquitectura de software</p>
+        <h2>Monolito estructurado <span class="hl">por capas</span></h2>
+        <div class="content" style="margin-top:18px;">
+          <table class="tbl">
+            <thead><tr><th style="width:38%">Requisito del proyecto</th><th>Cómo lo resuelve la arquitectura</th></tr></thead>
+            <tbody>
+              <tr><td>Juego fluido aun sin conexión</td><td>Lógica y puntaje corren en el navegador como módulos ES; el servidor solo valida y guarda.</td></tr>
+              <tr><td>Anti-cheat confiable</td><td>Vive en el servidor, que el jugador no controla; recrea la partida con los mismos módulos.</td></tr>
+              <tr><td>Estado global de partidas</td><td>Una sola instancia conoce todas las partidas activas, sin sincronizar servicios.</td></tr>
+              <tr><td>Marcadores compartidos por enlace</td><td>Registro de puntajes + usuarios y marcadores, con modelos en MongoDB.</td></tr>
+              <tr><td>Equipo de 3 y MVP por niveles</td><td>Un solo despliegue; cada nivel de Jira se agrega como módulo nuevo.</td></tr>
+            </tbody>
+          </table>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:auto;">
+            <div class="card bar"><p><strong>Coherente con KISS:</strong> evita configurar y comunicar varios servicios; si el sistema crece, un módulo puede extraerse como servicio sin reescribirse.</p></div>
+            <div class="card" style="border-style:dashed;"><p><strong>Limitación aceptada:</strong> escala solo verticalmente. Suficiente para grupos de amigos; lo demás es de una versión posterior (YAGNI).</p></div>
+          </div>
+        </div>
+        <aside class="notes">Justificar con requisitos concretos y cerrar con la limitación aceptada.</aside>
+      </section>
+
+      <!-- ===================== 4B. CAPAS ===================== -->
+      <section id="capas" class="sec-4">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>04</b> — Descripción de la arquitectura</p>
+        <h2>Cuatro capas, apiladas como un tablero</h2>
+        <div class="content" style="justify-content:center;">
+          <div class="layers">
+            <div class="layer" style="--c:var(--I)">
+              <p class="name">Presentación<span>NAVEGADOR</span></p>
+              <p>Front-end</p>
+              <p class="text-muted">Muestra juego, marcadores y registro; captura acciones; ejecuta la lógica importada.</p>
+            </div>
+            <div class="layer" style="--c:var(--T)">
+              <p class="name">Interfaz del servidor<span>HTTP · WEBSOCKET</span></p>
+              <p><code>GET /scores?id={id}</code>, registro/sesión y <code>ws://startGame</code></p>
+              <p class="text-muted">Recibe solicitudes y las entrega al módulo correcto. Sin reglas de negocio.</p>
+            </div>
+            <div class="layer" style="--c:var(--O)">
+              <p class="name">Lógica<span>SERVIDOR</span></p>
+              <p>Capa del juego, anti-cheat, registro y obtención de puntajes, usuarios y marcadores</p>
+              <p class="text-muted">Reglas del juego, validación, guardado y manejo de cuentas.</p>
+            </div>
+            <div class="layer" style="--c:var(--S)">
+              <p class="name">Datos<span>MONGODB</span></p>
+              <p>Modelos Usuario, Marcador y Puntaje</p>
+              <p class="text-muted">Almacena usuarios, marcadores y puntajes.</p>
+            </div>
+          </div>
+          <p class="footnote" style="margin-top:8px;"><i class="fa-solid fa-lock" style="margin-right:6px;"></i>La lógica estrictamente server-side permanece dentro del monolito y sigue una secuencia clara donde detectar irregularidades.</p>
+        </div>
+        <aside class="notes">Cada capa solo habla con la adyacente; la interfaz del servidor no contiene reglas de negocio.</aside>
+      </section>
+
+      <!-- ===================== 5. DIAGRAMA ===================== -->
+      <section id="diagrama" class="sec-5">
+        <p class="kicker"><span class="tm" data-s="L"></span><b>05</b> — Modelo del sistema</p>
+        <h2>Diagrama de componentes</h2>
+        <div class="content" style="flex-direction:row; gap:32px; margin-top:14px;">
+          <div style="flex:0 0 auto; height:100%; display:flex; align-items:center; background:#fff; border:1px solid var(--rule); border-radius:6px; padding:8px;">
+            <img src="img/diagrama.png" alt="Diagrama de componentes del back-end" style="height:540px; width:auto; display:block; margin:0;">
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+            <p class="tag mono text-muted" style="font-size:10pt; letter-spacing:.06em;">COHERENCIA CON LA MATRIZ</p>
+            <div class="card bar"><p><strong>S</strong> — el registro solo guarda; el anti-cheat solo valida.</p></div>
+            <div class="card bar"><p><strong>O</strong> — el anti-cheat se amplía con nuevos criterios.</p></div>
+            <div class="card bar"><p><strong>L · I</strong> — piezas intercambiables; el front-end solo conoce lógica, puntaje y <code>GET /scores</code>.</p></div>
+            <div class="card bar"><p><strong>D</strong> — el registro usa una interfaz de almacenamiento.</p></div>
+            <div class="card bar"><p><strong>DRY · KISS · YAGNI</strong> — lógica una sola vez; un servidor y una BD; sin módulos fuera del MVP.</p></div>
+          </div>
+        </div>
+        <aside class="notes">Señalar que ningún componente concentra funciones de otro.</aside>
+      </section>
+
+      <!-- ===================== 5B. FLUJO ===================== -->
+      <section id="flujo" class="sec-5">
+        <p class="kicker"><span class="tm" data-s="L"></span><b>05</b> — Flujo de datos</p>
+        <h2>De la primera pieza al <span class="hl">marcador</span></h2>
+        <div class="content" style="justify-content:center; gap:40px;">
+          <div class="flow">
+            <div class="step"><div class="dot" style="--c:var(--I)">1</div><h3>Carga inicial</h3><p>El front-end recibe los módulos del juego y pide los puntajes (<code>GET /scores</code>).</p></div>
+            <div class="step"><div class="dot" style="--c:var(--T)">2</div><h3>Inicio</h3><p>Abre el WebSocket y avisa al anti-cheat que comenzó una partida.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--O)">3</div><h3>Durante</h3><p>Juega localmente y envía sus acciones; el anti-cheat las recrea con la misma lógica.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--J)">4</div><h3>Fin</h3><p>El anti-cheat compara resultados, evalúa sus criterios y emite el veredicto.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--S)">5</div><h3>Guardado</h3><p>Puntaje + veredicto + id del marcador → registro; solo se guarda si es válido.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--L)">6</div><h3>Consulta</h3><p>Cualquiera con el enlace ve el marcador actualizado.</p></div>
+          </div>
+          <div class="card" style="display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center;">
+            <i class="fa-solid fa-shield-halved" style="font-size:22pt; color:var(--L);"></i>
+            <p>El veredicto pasa del anti-cheat al registro <strong>dentro del servidor</strong>: el jugador nunca puede inyectar un veredicto falso.</p>
+          </div>
+        </div>
+        <aside class="notes">Narrar el recorrido de una partida completa.</aside>
+      </section>
+
+      <!-- ===================== 5C. ÉPICAS ===================== -->
+      <section id="epicas" class="sec-5 roomy">
+        <p class="kicker"><span class="tm" data-s="L"></span><b>05</b> — Componentes y Épicas del Parcial 1</p>
+        <h2>Cada componente, ligado a una Épica de Jira</h2>
+        <div class="content" style="margin-top:16px;">
+          <table class="tbl">
+            <thead><tr><th style="width:20%">Épica (Jira)</th><th style="width:34%">Componente</th><th>Función principal</th></tr></thead>
+            <tbody>
+              <tr><td>Jugabilidad</td><td>Lógica del juego</td><td>Piezas, caída, controles, rotación, colisiones, limpieza de líneas y game over</td></tr>
+              <tr><td>Jugabilidad</td><td>Cálculo del puntaje <span class="mono text-muted">CEO-13</span></td><td>Calcular y mostrar el puntaje a partir de las líneas limpiadas</td></tr>
+              <tr><td>Diseño</td><td>Front-end <span class="mono text-muted">CEO-28</span></td><td>Diseño y presentación del juego y de las pantallas</td></tr>
+              <tr><td>Sistema de usuarios</td><td>Usuarios y marcadores <span class="mono text-muted">CEO-22 · 23 · 24</span></td><td>Registro, inicio de sesión, creación de marcadores y enlaces</td></tr>
+              <tr><td>Sistema de usuarios</td><td>Base de datos MongoDB <span class="mono text-muted">CEO-21</span></td><td>Base de datos y API básica</td></tr>
+              <tr><td>Sistema de scores</td><td>Registro de puntajes <span class="mono text-muted">CEO-26</span></td><td>Guardar los puntajes en el marcador respectivo</td></tr>
+              <tr><td>Sistema de scores</td><td>Obtención de puntajes <span class="mono text-muted">CEO-27</span></td><td>Responder <code>GET /scores?id={id}</code> con el leaderboard</td></tr>
+              <tr><td>Anticheat</td><td>Sistema anti-cheat</td><td>Validar partidas e invalidar las que tengan trampa</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="notes">Mostrar la trazabilidad completa entre diseño y backlog.</aside>
+      </section>
+
+      <!-- ===================== CIERRE ===================== -->
+      <section id="closing" class="sec-end">
+        <p class="kicker"><span class="tm" data-s="O"></span><b>Cierre</b> — Decisiones clave</p>
+        <h2>Las tres decisiones que sostienen el diseño</h2>
+        <div class="content" style="justify-content:center; gap:30px;">
+          <div class="decision">
+            <span class="tm lg" data-s="I" data-c="var(--I)" style="grid-template-columns:repeat(4,14px); grid-auto-rows:14px; gap:3px;"></span>
+            <div><h3>Lógica compartida, funcional y determinista</h3><p>Un solo módulo para cliente y servidor (DRY) que hace posible recrear cada partida: es la base del anti-cheat.</p></div>
+          </div>
+          <div class="decision">
+            <span class="tm lg" data-s="J" data-c="var(--J)" style="grid-template-columns:repeat(4,14px); grid-auto-rows:14px; gap:3px;"></span>
+            <div><h3>Veredicto server-side, responsabilidades separadas</h3><p>Validar y guardar son módulos distintos que se hablan dentro del servidor: integridad del marcador.</p></div>
+          </div>
+          <div class="decision">
+            <span class="tm lg" data-s="O" data-c="var(--O)" style="grid-template-columns:repeat(4,14px); grid-auto-rows:14px; gap:3px;"></span>
+            <div><h3>Monolito por capas, del tamaño del MVP</h3><p>Simple para un equipo de tres (KISS), con módulos que podrían extraerse si el proyecto crece.</p></div>
+          </div>
+        </div>
+        <aside class="notes">Cerrar explicando por qué estas decisiones son las más importantes.</aside>
+      </section>
+
+      <section id="end" class="sec-end">
+        <span class="tm lg" id="end-line" style="grid-template-columns:repeat(10,22px); margin-bottom:28px;"></span>
+        <h1>Gracias</h1>
+        <p class="lead" style="margin-top:12px;">¿Preguntas?</p>
+        <p class="mono text-muted" style="margin-top:28px; font-size:11pt;">Cruz Ixta · Mera Dragustinovis · Zaldívar de la Cruz — Ingeniería de Software I</p>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script>
+    // Mini tetrominós (4×2)
+    const SHAPES = {
+      I: "XXXX....", O: ".XX..XX.", T: "XXX..X..", S: ".XX.XX..",
+      Z: "XX...XX.", J: "X...XXX.", L: "..X.XXX."
+    };
+    document.querySelectorAll('.tm[data-s]').forEach(el => {
+      if (el.dataset.c) el.style.setProperty('--c', el.dataset.c);
+      SHAPES[el.dataset.s].split('').forEach(ch => {
+        const i = document.createElement('i');
+        if (ch === '.') i.className = 'e';
+        el.appendChild(i);
+      });
+    });
+
+    // Línea final completa (cierre)
+    const endLine = document.getElementById('end-line');
+    ['I','I','I','I','O','O','T','T','T','L'].forEach(k => {
+      const i = document.createElement('i'); i.style.background = `var(--${k})`; endLine.appendChild(i);
+    });
+
+    // Pozo de la portada: 10×14, la última fila está completa y "se limpia"
+    const MAP = [
+      "..........", "..........", "....TTT...", ".....T....",
+      "..........", "..........", "..........", "..........", "..........",
+      "........L.", "OO....ZZL.", "OOJ..SSZZL", "IIJJJSS.LL",
+      "IIIISSOOLL"
+    ];
+    const well = document.getElementById('well');
+    MAP.forEach((row, r) => {
+      row.split('').forEach(ch => {
+        const i = document.createElement('i');
+        if (ch !== '.') { i.className = 'f'; i.style.setProperty('--c', `var(--${ch})`); }
+        if (r === MAP.length - 1) i.classList.add('clear');
+        well.appendChild(i);
+      });
+    });
+
+    Reveal.initialize({
+      width: 1280, height: 720, margin: 0,
+      controls: true, progress: true, hash: true,
+      slideNumber: (s) => {
+        const n = Reveal.getIndices(s).h + 1, t = Reveal.getTotalSlides();
+        return [String(n).padStart(2, '0') + ' / ' + String(t).padStart(2, '0')];
+      },
+      transition: 'fade', transitionSpeed: 'fast', center: false,
+      plugins: [ RevealNotes ]
+    });
+    Reveal.on('slidechanged', e => {
+      document.body.classList.toggle('is-cover', e.currentSlide.id === 'cover');
+    });
+    Reveal.on('ready', e => {
+      document.body.classList.toggle('is-cover', e.currentSlide.id === 'cover');
+    });
+  </script>
+</body>
+</html>
