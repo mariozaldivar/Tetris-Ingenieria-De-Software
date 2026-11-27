@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+*{
+ font-family: "DotGothic16", sans-serif;
+  font-weight: 400;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body{
+    background: linear-gradient(45deg, #1A1B28, #1A1A1A);
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.game{
+    position: relative;
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.canvas-container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background-color: #3C3E52;
+    padding: 8px;
+    border-radius: 15px;
+}
+
+.canvas{
+    background-color: black;
+    padding: 12px 15px;
+    border-radius: 8px;
+}
+
+.canvas-container span, 
+.menu span{
+    color: white;
+    font-size: 25px;
+}
+
+.canvas-container .canvas-container,
+#score{
+    font-size: 20px;
+
+}
+
+.menu{
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #1A1B28;
+    border: 5px solid white;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 15px 30px;
+}
+
+.menu button{
+    padding: 5px;
+    cursor: pointer;
+}
