@@ -3,36 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tetris</title>
-    <link rel="stylesheet" href="/style.css">
+    <title>YourTetris</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="game">
-        <div class="canvas-container">
-            <span>HOLD</span>
-            <div class="canvas">
-                <canvas id="canvas-hold"></canvas>
+    <!-- Game (Figma: Desktop - 2) -->
+    <section class="game screen">
+      <div class="stage">
+        <p class="game-top-score">TOP SCORE<span id="game-top-score"></span></p>
+        <p class="game-score">SCORE: <span id="score">0</span> · LEVEL: <span id="level">1</span> · LINES: <span id="lines">0</span></p>
+
+        <div class="panel panel-hold">
+            <h2>HOLD</h2>
+            <canvas id="canvas-hold"></canvas>
+        </div>
+        <div class="board">
+            <canvas id="canvas-tetris"></canvas>
+        </div>
+        <div class="panel panel-next">
+            <h2>NEXT</h2>
+            <canvas id="canvas-next"></canvas>
+        </div>
+
+        <button class="game-home" id="btn-home" type="button"><img src="assets/home.svg" alt="Home"></button>
+        <button class="game-settings" id="btn-game-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+      </div>
+    </section>
+
+    <!-- Home (Figma: Desktop - 1) -->
+    <main class="home screen" id="menu">
+      <div class="stage">
+        <div class="piece piece-orange" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-red" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-blue" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-yellow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-pink" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-magenta" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="piece piece-green" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+        <h1 class="home-title"><img src="assets/title.svg" alt="YourTetris"></h1>
+        <button class="home-play" id="btn-start" type="button"><img src="assets/play.svg" alt="Play"></button>
+        <p class="home-score">Last top score<span id="top-score"></span></p>
+
+        <button class="home-icon home-user" id="btn-user" type="button"><img src="assets/user.svg" alt="User"></button>
+        <button class="home-icon home-settings" id="btn-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+        <button class="home-icon home-ranking" id="btn-ranking" type="button"><img src="assets/ranking.svg" alt="Ranking"></button>
+      </div>
+    </main>
+
+    <!-- Player (Figma: Desktop - 4) -->
+    <section class="profile screen is-hidden" id="profile">
+      <div class="stage">
+        <button class="photo" id="btn-photo" type="button">
+            <img id="photo-image" alt="Your photo" hidden>
+            <span id="photo-hint">ADD PHOTO</span>
+        </button>
+        <input id="photo-input" type="file" accept="image/*" hidden>
+
+        <form class="username" data-field="username" novalidate>
+            <button class="field-value" type="submit" title="Change username"></button>
+            <input class="field-input" name="username" maxlength="12" autocomplete="off" aria-label="Username" hidden>
+            <span class="field-error" role="alert"></span>
+            <span class="field-error" id="photo-error" role="alert"></span>
+        </form>
+
+        <div class="player-info">
+            <header>
+                <h2>PLAYER INFO</h2>
+                <p>SAVED ON THIS COMPUTER</p>
+            </header>
+            <div class="player-info-body">
+            <h3>ACCOUNT SETTINGS</h3>
+            <form class="info-row" data-field="email" novalidate>
+                <label>
+                    <span class="info-label">EMAIL <span class="field-error" role="alert"></span></span>
+                    <span class="field-value"></span>
+                    <input class="field-input" name="email" type="email" maxlength="100" autocomplete="email" hidden>
+                </label>
+                <button class="field-button" data-label="Edit" type="submit">Edit</button>
+            </form>
+            <form class="info-row" data-field="phone" novalidate>
+                <label>
+                    <span class="info-label">PHONE NUMBER <span class="field-error" role="alert"></span></span>
+                    <span class="field-value"></span>
+                    <input class="field-input" name="phone" type="tel" maxlength="24" autocomplete="tel" hidden>
+                </label>
+                <button class="field-button" data-label="Edit" type="submit">Edit</button>
+            </form>
+            <div class="info-row">
+                <div>
+                    <span class="info-label">USER ID</span>
+                    <span class="info-id" id="profile-id"></span>
+                </div>
+                <span class="info-read-only">Read only</span>
+            </div>
+            <form class="info-row" data-field="country" novalidate>
+                <label>
+                    <span class="info-label">COUNTRY <span class="field-error" role="alert"></span></span>
+                    <span class="field-value"></span>
+                    <select class="field-input" name="country" hidden><option value="">Not set</option></select>
+                </label>
+                <button class="field-button" data-label="Change" type="submit">Change</button>
+            </form>
             </div>
         </div>
-        <div class="canvas-container">
-            <span class="score-container">SCORE:<spann id="score">0</span></span>
-            <div class="canvas">
-                <canvas id="canvas-tetris"></canvas>
+
+        <button class="profile-play" id="btn-profile-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
+        <button class="profile-home" id="btn-profile-home" type="button"><img src="assets/home.svg" alt="Home"></button>
+        <button class="profile-settings" id="btn-profile-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+      </div>
+    </section>
+
+    <!-- Settings (Figma: Desktop - 5) -->
+    <section class="settings screen is-hidden" id="settings">
+      <div class="stage">
+        <button class="settings-play" id="btn-settings-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
+        <button class="settings-home" id="btn-settings-home" type="button"><img src="assets/home.svg" alt="Home"></button>
+        <div class="settings-photo"><img id="settings-photo" alt="" hidden></div>
+        <p class="settings-username" id="settings-username">USERNAME</p>
+
+        <form class="settings-board" id="settings-form">
+            <header>
+                <h2>GAME SETTINGS</h2>
+                <p>TUNE YOUR NEXT HIGH SCORE</p>
+            </header>
+            <div class="settings-columns">
+                <div>
+                    <h3>AUDIO</h3>
+                    <label class="setting">
+                        <span class="setting-text"><b>Music</b><small>Keep the arcade soundtrack playing.</small></span>
+                        <input class="switch" name="music" type="checkbox" role="switch">
+                    </label>
+                    <label class="setting">
+                        <span class="setting-text"><b>Sound effects</b><small>Hear moves, drops and line clears.</small></span>
+                        <input class="switch" name="effects" type="checkbox" role="switch">
+                    </label>
+                    <label class="setting">
+                        <span class="setting-text"><b>Master volume</b><small>Set the overall game volume.</small></span>
+                        <input class="volume" name="volume" type="range" min="0" max="100" step="1"><span class="volume-text" id="settings-volume-text"></span>
+                    </label>
+                </div>
+                <div>
+                    <h3>GAMEPLAY</h3>
+                    <label class="setting">
+                        <span class="setting-text"><b>Ghost piece</b><small>Preview where your piece will land.</small></span>
+                        <input class="switch" name="ghost" type="checkbox" role="switch">
+                    </label>
+                    <label class="setting">
+                        <span class="setting-text"><b>Board grid</b><small>Keep the playfield guides visible.</small></span>
+                        <input class="switch" name="grid" type="checkbox" role="switch">
+                    </label>
+                    <div class="setting">
+                        <span class="setting-text"><b>Controls</b><small>Arrow keys to move · Space to drop · C to hold</small></span>
+                        <span class="controls-type">KEYBOARD</span>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="canvas-container">
-            <span>NEXT</span>
-            <div class="canvas">
-                <canvas id="canvas-next"></canvas>
+            <footer>
+                <p id="settings-message" role="status"></p>
+                <button class="settings-reset" id="btn-settings-reset" type="button">RESET DEFAULTS</button>
+                <button class="settings-save" type="submit">SAVE SETTINGS</button>
+            </footer>
+        </form>
+      </div>
+    </section>
+
+    <!-- Ranking (Figma: Desktop - 3) -->
+    <section class="ranking screen is-hidden" id="ranking">
+      <div class="stage">
+        <div class="leaderboard">
+            <header class="leaderboard-title">
+                <h2>TOP RANKS</h2>
+                <p>ALL-TIME LEADERBOARD</p>
+            </header>
+            <div class="leaderboard-columns">
+                <span>RANK</span><span>PLAYER</span><span>BEST SCORE</span>
             </div>
+            <ol id="ranking-list"></ol>
+            <p class="leaderboard-note">SCORES SAVED ON THIS COMPUTER</p>
         </div>
-        <div class="menu" id="menu">
-            <span>TETRIS</span>
-            <button id="btn-start">START</button>
-        </div>
-    </div>
+
+        <button class="ranking-play" id="btn-ranking-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
+        <button class="ranking-home" id="btn-ranking-home" type="button"><img src="assets/home.svg" alt="Home"></button>
+        <button class="ranking-settings" id="btn-ranking-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+      </div>
+    </section>
     
 
-    <script src="/scripts/main.js" type="module"></script>
+    <script src="main.js" type="module"></script>
 </body>
 </html>

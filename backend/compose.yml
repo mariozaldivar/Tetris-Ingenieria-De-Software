@@ -22,7 +22,9 @@ services:
       retries: 10
 
   app:
-    build: .
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
     image: your-tetris
 
     env_file: .env

@@ -8,7 +8,7 @@ class Position{
 class Tetromino{
     constructor(canvas, cellSize, shapes = [], initPosition = new Position(), id=1){
         this.canvas = canvas;
-        this.ctx = this.canvas.getContext("2d");
+        this.ctx = this.canvas?.getContext("2d");
         this.cellSize = cellSize;
         this.shapes = shapes;
         this.rotation = 0;
@@ -17,83 +17,38 @@ class Tetromino{
         this.id = id;
 
     }
-    drawSquare(x,y,size,color){
-        this.ctx.fillStyle = color;
-        this.ctx.fillRect(x,y,size,size);
-    }
-    drawTriangle(x1, y1, x2, y2, x3, y3, color){
-        this.ctx.beginPath();
-        this.ctx.moveTo(x1, y1);
-        this.ctx.lineTo(x2, y2);
-        this.ctx.lineTo(x3, y3);
-        this.ctx.fillStyle = color;
-        this.ctx.fill();
-    }
-    getColorPalette(id){
+    getColorPalette(id){ // same colors as the pieces on the home screen
         const palette = {
-            1:{
-                rightTriangle : "#FE8601",
-                leftTriangle : "#FFFFFF",
-                square : "#FFDB01"
-            },
-            2:{
-                rightTriangle : "#FE5E02",
-                leftTriangle : "#FFFFFF",
-                square : "#FE8602"
-            },
-            3:{
-                rightTriangle : "#B5193B",
-                leftTriangle : "#FFFFFF",
-                square : "#EE1B2E"
-                
-            },
-            4:{
-                rightTriangle : "#22974C",
-                leftTriangle : "#FFFFFF",
-                square : "#24DC4F"
-            },
-            5:{
-                rightTriangle : "#49BDFF",
-                leftTriangle : "#FFFFFF",
-                square : "#2D97F7"
-            },
-            6:{
-                rightTriangle : "#0000C9",
-                leftTriangle : "#FFFFFF",
-                square : "#0101F0"
-            },
-            7:{
-                rightTriangle : "#8500D3",
-                leftTriangle : "#FFFFFF",
-                square : "#A000F1"
-            }
+            1:{ fill: "#FE941B", edge: "#7A3B06", light: "#FFDB7AD9", dark: "#A84A04CC" }, // T
+            2:{ fill: "#1EC923", edge: "#09570E", light: "#94FF99D9", dark: "#097511CC" }, // O
+            3:{ fill: "#1537FC", edge: "#06116E", light: "#82A8FFD9", dark: "#061A9ECC" }, // I
+            4:{ fill: "#F2D413", edge: "#705904", light: "#FFF794D9", dark: "#A17504CC" }, // S
+            5:{ fill: "#EA0303", edge: "#6B0404", light: "#FF857AD9", dark: "#910404CC" }, // Z
+            6:{ fill: "#D613D2", edge: "#61065C", light: "#FF91F5D9", dark: "#7D0675CC" }, // J
+            7:{ fill: "#FF00D0", edge: "#75045C", light: "#FF8FE5D9", dark: "#A6047DCC" }  // L
         }
         return palette[id] || palette[1]
     }
     drawBlock(x,y,id){
-        const margin = this.cellSize / 8;
         const palette = this.getColorPalette(id);
+        const edge = this.cellSize * 1.3 / 62.4;  // proportions from the Figma block
+        const bevel = this.cellSize * 2.6 / 62.4;
+        const size = this.cellSize - edge*2;
+        const left = x + edge;
+        const top = y + edge;
 
-        this.drawTriangle(
-            x,y,
-            x+this.cellSize,y,
-            x,y+this.cellSize,
-            palette.leftTriangle
-        );
+        this.ctx.fillStyle = palette.edge;
+        this.ctx.fillRect(x, y, this.cellSize, this.cellSize);
+        this.ctx.fillStyle = palette.fill;
+        this.ctx.fillRect(left, top, size, size);
 
-        this.drawTriangle(
-            x+this.cellSize,y,
-            x+this.cellSize, y+this.cellSize,
-            x,y+this.cellSize,
-            palette.rightTriangle
-        );
+        this.ctx.fillStyle = palette.dark; // bottom and right
+        this.ctx.fillRect(left, top + size - bevel, size, bevel);
+        this.ctx.fillRect(left + size - bevel, top, bevel, size - bevel);
 
-        this.drawSquare(
-            x+margin,
-            y+margin,
-            this.cellSize - (margin*2),
-            palette.square
-        );
+        this.ctx.fillStyle = palette.light; // top and left
+        this.ctx.fillRect(left, top, size, bevel);
+        this.ctx.fillRect(left, top + bevel, bevel, size - bevel);
     }
     currentShape(){
         return this.shapes[this.rotation];

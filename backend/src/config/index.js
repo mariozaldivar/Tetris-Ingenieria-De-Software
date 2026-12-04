@@ -17,4 +17,8 @@ export const config = {
     password: required("PSQL_PASSWORD"),
     database: required("PSQL_DB"),
   },
+  jwt: {
+    secret: required("JWT_SECRET"),
+    expiresIn: process.env.JWT_EXPIRES_IN || "1h",
+  },
 };
