@@ -705,3 +705,7 @@ body{
     .settings-board header p{ display: none; }
     .settings-columns{ grid-template-columns: 1fr; }
 }
+
+/* ---------- Cuenta en línea (temporal, hasta integrar el diseño final) ---------- */
+.player-info-body{ height: auto; }
+.auth-inputs{ display: flex; gap: calc(12 * var(--u)); }

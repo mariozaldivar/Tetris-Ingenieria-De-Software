@@ -1,3 +1,5 @@
+import { createRandom, randomSeed } from './random.js';
+
 class Position{
     constructor(row, column){
         this.row = row;
@@ -160,9 +162,10 @@ const TetrominoTypes = {
 
 
 class TetrominosBag{
-    constructor (canvas, cellSize){
+    constructor (canvas, cellSize, seed = randomSeed()){
         this.canvas = canvas;
         this.cellSize = cellSize;
+        this.random = createRandom(seed);
         this.bag = [];
         this.threeNextTetrominos = [];
         this.init();
@@ -191,7 +194,7 @@ class TetrominosBag{
             ));     
         });
         for(let i = this.bag.length - 1; i>0; i-- ){
-            let j = Math.floor(Math.random() * (i+1));
+            let j = Math.floor(this.random() * (i+1));
             [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]
         }
     }
@@ -209,7 +212,8 @@ class TetrominosBag{
     getThreeNextTetrominos(){
         return this.threeNextTetrominos;
     }
-    reset(){
+    reset(seed = randomSeed()){
+        this.random = createRandom(seed);
         this.bag = [];
         this.threeNextTetrominos = [];
         this.init();

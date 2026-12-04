@@ -73,6 +73,20 @@
                 <p>SAVED ON THIS COMPUTER</p>
             </header>
             <div class="player-info-body">
+            <h3>ONLINE ACCOUNT</h3>
+            <form class="info-row" id="auth-form" novalidate>
+                <div>
+                    <span class="info-label"><span id="auth-label">USERNAME AND PASSWORD</span> <span class="field-error" id="auth-error" role="alert"></span></span>
+                    <div class="auth-inputs">
+                        <input class="field-input" name="username" maxlength="20" autocomplete="username" placeholder="username" aria-label="Username">
+                        <input class="field-input" name="password" type="password" maxlength="72" autocomplete="current-password" placeholder="password" aria-label="Password">
+                    </div>
+                    <span class="info-id" id="auth-username" hidden></span>
+                </div>
+                <button type="submit" value="login">Log in</button>
+                <button type="submit" value="register">Sign up</button>
+                <button type="button" id="btn-logout" hidden>Log out</button>
+            </form>
             <h3>ACCOUNT SETTINGS</h3>
             <form class="info-row" data-field="email" novalidate>
                 <label>

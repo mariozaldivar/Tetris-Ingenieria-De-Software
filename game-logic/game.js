@@ -1,4 +1,5 @@
 import { TetrominosBag } from './tetromino.js';
+import { randomSeed } from './random.js';
 import {BoardTetris, BoardNext, BoardHold} from './boardTetris.js'
 import { linesPoints, levelForLines, fallInterval, SOFT_DROP_POINTS, HARD_DROP_POINTS } from './score.js';
 
@@ -198,8 +199,10 @@ export class Game {
         this.onSound("hold");
     }
 
-    reset(){
+    // La misma semilla produce la misma secuencia de piezas (anti-cheat)
+    reset(seed = randomSeed()){
         clearTimeout(this.endTimer);
+        this.seed = seed;
         this.gameOver = false;
         this.ending = false;
         this.paused = false;
@@ -210,7 +213,7 @@ export class Game {
         this.lines = 0;
         this.level = 1;
         this.hold.tetromino = null;
-        this.tetrominosBag.reset();
+        this.tetrominosBag.reset(seed);
         this.currentTetromino = this.tetrominosBag.nextTetromino();
 
         this.canHold = true;

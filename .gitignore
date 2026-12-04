@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (credenciales); cualquier .env en cualquier carpeta
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -3,6 +3,7 @@ import {getTopScores, saveScore} from './scores.js'
 import {showRanking} from './ranking.js'
 import {getProfile} from './profile.js'
 import {showProfile} from './profilePage.js'
+import {showSession} from './authPage.js'
 import {startSettings, showSettings, discardSettings} from './settingsPage.js'
 import {applyAudioSettings, setMusic, rewindMusic, playEffect} from './audio.js'
 
@@ -118,7 +119,7 @@ btnRankingPlay.addEventListener("click", startGame);
 btnRankingHome.addEventListener("click", () => openPage(null));
 
 btnUser.addEventListener("click", async () => {
-    await showProfile();
+    await Promise.all([showProfile(), showSession()]);
     openPage(profile);
 });
 btnProfilePlay.addEventListener("click", startGame);
