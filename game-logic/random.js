@@ -1,5 +1,4 @@
-// Generador pseudoaleatorio con semilla (mulberry32): la misma semilla produce
-// siempre la misma secuencia, en el navegador y en el servidor.
+// mulberry32: la misma semilla produce siempre la misma secuencia
 export function createRandom(seed){
     let state = seed >>> 0;
     return function random(){
@@ -11,7 +10,6 @@ export function createRandom(seed){
     };
 }
 
-// Para jugar sin servidor; en una partida validada la semilla la da el servidor
 export function randomSeed(){
     return Math.floor(Math.random() * 4294967296);
 }

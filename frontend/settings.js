@@ -1,15 +1,23 @@
-// The game settings, saved in this browser
-
 const SETTINGS_KEY = "yourtetris-settings";
 
-export const defaultSettings = { music: true, effects: true, volume: 75, ghost: true, grid: true };
+export const defaultSettings = {
+    music: true,
+    effects: true,
+    volume: 75,
+    ghost: true,
+    grid: true,
+    liveBoard: "right"
+};
 
 export function getSettings(){
+    const settings = { ...defaultSettings };
     try{
-        return { ...defaultSettings, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+        const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+        Object.assign(settings, saved);
     }catch{
-        return { ...defaultSettings };
+        // datos dañados: se usan los valores por defecto
     }
+    return settings;
 }
 
 export function saveSettings(settings){

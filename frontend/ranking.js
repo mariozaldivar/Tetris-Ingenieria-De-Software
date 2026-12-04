@@ -1,7 +1,10 @@
-import {getTopScores} from './scores.js'
+import { getTopScores } from './scores.js'
+import { getActiveScoreboard } from './activeScoreboard.js'
 
 const ROWS = 5;
 const list = document.getElementById("ranking-list");
+const subtitle = document.getElementById("ranking-subtitle");
+const note = document.getElementById("ranking-note");
 
 function createText(className, text){
     const span = document.createElement("span");
@@ -10,19 +13,49 @@ function createText(className, text){
     return span;
 }
 
+function createRow(position, entry){
+    const row = document.createElement("li");
+    const badge = String(position).padStart(2, "0");
+
+    if (entry){
+        row.className = "rank-row";
+        row.append(
+            createText("rank-badge", badge),
+            createText("rank-player", entry.player),
+            createText("rank-score", entry.score.toLocaleString("es-MX"))
+        );
+    }else{
+        row.className = "rank-row is-empty";
+        row.append(
+            createText("rank-badge", badge),
+            createText("rank-player", "---"),
+            createText("rank-score", "---")
+        );
+    }
+    return row;
+}
+
 export async function showRanking(){
-    const scores = await getTopScores(ROWS);
+    const scoreboard = getActiveScoreboard();
+
+    if (scoreboard){
+        subtitle.textContent = scoreboard.nombre.toUpperCase();
+        note.textContent = "MARCADOR EN LÍNEA";
+    }else{
+        subtitle.textContent = "MEJORES PUNTAJES DE SIEMPRE";
+        note.textContent = "PUNTAJES GUARDADOS EN ESTE EQUIPO";
+    }
+
+    let scores = [];
+    try{
+        scores = await getTopScores(ROWS);
+    }catch{
+        note.textContent = "NO SE PUDO CARGAR EL MARCADOR EN LÍNEA";
+    }
+
     const rows = [];
     for (let i = 0; i < ROWS; i++){
-        const entry = scores[i];
-        const row = document.createElement("li");
-        row.className = entry ? "rank-row" : "rank-row is-empty";
-        row.append(
-            createText("rank-badge", String(i + 1).padStart(2, "0")),
-            createText("rank-player", entry ? entry.player : "---"),
-            createText("rank-score", entry ? entry.score.toLocaleString("en-US") : "---")
-        );
-        rows.push(row);
+        rows.push(createRow(i + 1, scores[i]));
     }
     list.replaceChildren(...rows);
 }

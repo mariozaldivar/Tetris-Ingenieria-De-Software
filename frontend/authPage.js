@@ -5,19 +5,53 @@ const inputs = form.querySelector(".auth-inputs");
 const label = document.getElementById("auth-label");
 const error = document.getElementById("auth-error");
 const usernameText = document.getElementById("auth-username");
-const formButtons = form.querySelectorAll('button[type="submit"]');
+const submitButton = document.getElementById("btn-auth-submit");
+const switchButton = document.getElementById("btn-auth-switch");
 const logoutButton = document.getElementById("btn-logout");
 
-// user = respuesta de /auth/me, o null si no hay sesión
-function renderSession(user){
-    label.textContent = user ? "LOGGED IN AS" : "USERNAME AND PASSWORD";
-    inputs.hidden = Boolean(user);
-    usernameText.hidden = !user;
-    usernameText.textContent = user ? user.username : "";
-    formButtons.forEach(button => button.hidden = Boolean(user));
-    logoutButton.hidden = !user;
+let mode = "login";
+const listeners = [];
+
+function setMode(newMode){
+    mode = newMode;
+
+    if (mode === "register"){
+        label.textContent = "CREAR UNA CUENTA";
+        submitButton.textContent = "Registrarse";
+        switchButton.textContent = "Entrar";
+        form.elements.password.autocomplete = "new-password";
+    }else{
+        label.textContent = "INICIAR SESIÓN";
+        submitButton.textContent = "Entrar";
+        switchButton.textContent = "Registrarse";
+        form.elements.password.autocomplete = "current-password";
+    }
+
     error.textContent = "";
+}
+
+function renderSession(user){
+    const loggedIn = Boolean(user);
+
+    inputs.hidden = loggedIn;
+    submitButton.hidden = loggedIn;
+    switchButton.hidden = loggedIn;
+    usernameText.hidden = !loggedIn;
+    logoutButton.hidden = !loggedIn;
+
     form.reset();
+    setMode(mode);
+
+    if (loggedIn){
+        usernameText.textContent = user.username;
+        label.textContent = "SESIÓN INICIADA COMO";
+    }else{
+        usernameText.textContent = "";
+    }
+
+    for (const listener of listeners){
+        listener(user);
+    }
 }
 
 form.addEventListener("submit", async evt => {
@@ -25,13 +59,26 @@ form.addEventListener("submit", async evt => {
     const username = form.elements.username.value.trim();
     const password = form.elements.password.value;
     error.textContent = "";
+
     try{
-        if (evt.submitter?.value === "register") await register(username, password);
+        if (mode === "register"){
+            await register(username, password);
+        }
         await login(username, password);
-        renderSession(await getMe());
+        const user = await getMe();
+        renderSession(user);
     }catch(err){
-        error.textContent = err.message; // el mensaje viene del backend
+        error.textContent = err.message;
     }
+});
+
+switchButton.addEventListener("click", () => {
+    if (mode === "register"){
+        setMode("login");
+    }else{
+        setMode("register");
+    }
+    form.elements.username.focus();
 });
 
 logoutButton.addEventListener("click", () => {
@@ -39,11 +86,32 @@ logoutButton.addEventListener("click", () => {
     renderSession(null);
 });
 
-export async function showSession(){
+export function onSessionChange(listener){
+    listeners.push(listener);
+}
+
+// newMode abre el formulario directamente en "login" o "register"
+export async function showSession(newMode){
+    if (newMode){
+        mode = newMode;
+    }
+
     try{
-        renderSession(await getMe());
+        const user = await getMe();
+        renderSession(user);
     }catch{
         renderSession(null);
-        error.textContent = "Server not available";
+        error.textContent = "Servidor no disponible";
     }
+}
+
+// Al abrir la página su transición de visibility tarda un frame en dejarla enfocable
+export function focusAuthForm(){
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            if (!inputs.hidden){
+                form.elements.username.focus();
+            }
+        });
+    });
 }

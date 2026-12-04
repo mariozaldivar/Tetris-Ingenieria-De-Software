@@ -1,47 +1,57 @@
-import { UUID_REGEX } from "../utils/validation.js";
+import { esUuid, limpiarTexto } from "../utils/validation.js";
 
-function limpiarNombre(nombre) {
-  const limpio = typeof nombre === "string" ? nombre.trim() : "";
-  return limpio.length >= 1 && limpio.length <= 50 ? limpio : null;
-}
+const NOMBRE_MAX = 50;
 
-export function crearScoreboardsController(almacenamiento) {
-  async function listScoreboards(req, res) {
-    return res.json(await almacenamiento.listarDeUsuario(req.user.id));
-  }
+export const crearScoreboardsController = (almacenamiento) => {
+  const listScoreboards = async (req, res) => {
+    const scoreboards = await almacenamiento.listarDeUsuario(req.user.id);
+    res.status(200).json(scoreboards);
+  };
 
-  async function createScoreboard(req, res) {
-    const nombre = limpiarNombre(req.body?.nombre);
-    if (!nombre) {
-      return res.status(400).json({ error: "El nombre debe tener de 1 a 50 caracteres" });
+  const createScoreboard = async (req, res) => {
+    const body = req.body || {};
+    const nombre = limpiarTexto(body.nombre);
+
+    if (nombre.length < 1 || nombre.length > NOMBRE_MAX) {
+      res.status(400);
+      throw new Error(`El nombre debe tener de 1 a ${NOMBRE_MAX} caracteres`);
     }
 
-    // El dueño sale del token (requireAuth), nunca del body
-    const creado = await almacenamiento.crear(req.user.id, nombre);
-    if (!creado) {
-      return res.status(401).json({ error: "El usuario ya no existe" });
-    }
-    return res.status(201).json(creado);
-  }
+    const scoreboard = await almacenamiento.crear(req.user.id, nombre);
 
-  async function renameScoreboard(req, res) {
-    const { id } = req.params;
-    const nombre = limpiarNombre(req.body?.nombre);
-
-    if (!UUID_REGEX.test(id)) {
-      return res.status(400).json({ error: "El id no es un UUID válido" });
-    }
-    if (!nombre) {
-      return res.status(400).json({ error: "El nombre debe tener de 1 a 50 caracteres" });
+    if (!scoreboard) {
+      res.status(401);
+      throw new Error("El usuario ya no existe");
     }
 
-    const renombrado = await almacenamiento.renombrar(id, req.user.id, nombre);
+    res.status(201).json(scoreboard);
+  };
+
+  const renameScoreboard = async (req, res) => {
+    const id = req.params.id;
+    const body = req.body || {};
+    const nombre = limpiarTexto(body.nombre);
+
+    if (!esUuid(id)) {
+      res.status(400);
+      throw new Error("El id no es un UUID válido");
+    }
+
+    if (nombre.length < 1 || nombre.length > NOMBRE_MAX) {
+      res.status(400);
+      throw new Error(`El nombre debe tener de 1 a ${NOMBRE_MAX} caracteres`);
+    }
+
+    const scoreboard = await almacenamiento.renombrar(id, req.user.id, nombre);
+
     // Mismo 404 si no existe o si es de otro usuario, para no revelar scoreboards ajenos
-    if (!renombrado) {
-      return res.status(404).json({ error: "Scoreboard no encontrado" });
+    if (!scoreboard) {
+      res.status(404);
+      throw new Error("Scoreboard no encontrado");
     }
-    return res.json(renombrado);
-  }
+
+    res.status(200).json(scoreboard);
+  };
 
   return { listScoreboards, createScoreboard, renameScoreboard };
-}
+};

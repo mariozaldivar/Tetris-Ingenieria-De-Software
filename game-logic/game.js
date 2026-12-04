@@ -8,7 +8,9 @@ export class Game {
         this.boardTetris = new BoardTetris(canvas, rows, cols, cellSize, space);
         this.tetrominosBag = new TetrominosBag(canvas, cellSize);
         this.currentTetromino = this.tetrominosBag.nextTetromino();
-        if (typeof window !== "undefined") this.keyboard();
+        if (typeof window !== "undefined"){
+            this.keyboard();
+        }
         this.keys = {up:false, down:false};
 
         this.lastTime = 0;
@@ -22,12 +24,13 @@ export class Game {
         this.lines = 0;
         this.level = 1;
         this.gameOver = true;
-        this.ending = false; // true for the half second between losing and the home screen
+        this.ending = false;
         this.endTimer = null;
         this.paused = false;
         this.showGhost = true;
-        this.onSound = () => {}; // main.js connects it to the sound effects
-
+        this.onSound = () => {};
+        this.onPieceChange = () => {};
+        this.pieceNumber = 0;
     }
     isActive(){
         return !this.gameOver && !this.ending && !this.paused;
@@ -38,10 +41,12 @@ export class Game {
     }
     resume(){
         this.paused = false;
-        this.lastTime = Date.now(); // a full second before the piece falls again
+        this.lastTime = Date.now();
     }
     update(){
-        if (!this.isActive()) return;
+        if (!this.isActive()){
+            return;
+        }
         let currentTime = Date.now();
         let deltaTime = currentTime - this.lastTime;
         let deltaTime2 = currentTime - this.lastTime2;
@@ -52,7 +57,9 @@ export class Game {
         }
         if(deltaTime2 >= 50){
             this.boardTetris.draw();
-            if (this.showGhost) this.drawTetrominoGhost();
+            if (this.showGhost){
+                this.drawTetrominoGhost();
+            }
             this.currentTetromino.draw(this.boardTetris);
 
             this.next.draw2();
@@ -69,8 +76,20 @@ export class Game {
         this.currentTetromino.move(1,0);
         if(this.blockedTetromino()){
             this.currentTetromino.move(-1,0);
-            this.placeTetromino();
+            this.placeTetromino({ falling: true });
+        }else{
+            this.pieceChanged({ falling: true });
         }
+    }
+    pieceChanged(info = {}){
+        const cambio = { falling: false, hold: false };
+        if (info.falling){
+            cambio.falling = true;
+        }
+        if (info.hold){
+            cambio.hold = true;
+        }
+        this.onPieceChange(cambio);
     }
     blockedTetromino(){
         const tetrominoPositions = this.currentTetromino.currentPositions();
@@ -87,6 +106,7 @@ export class Game {
             this.currentTetromino.move(0,1);
         }else{
             this.onSound("move");
+            this.pieceChanged();
         }
     }
     moveTetrominoRight(){
@@ -95,6 +115,7 @@ export class Game {
             this.currentTetromino.move(0, -1);
         }else{
             this.onSound("move");
+            this.pieceChanged();
         }
     }
     moveTetrominoDown(){
@@ -103,32 +124,31 @@ export class Game {
             this.currentTetromino.move(-1,0);
             return false;
         }
+        this.pieceChanged();
         return true;
     }
     rotationTetrominoCW(){
-        this.currentTetromino.rotation++;
-        if(this.currentTetromino.rotation > this.currentTetromino.shapes.length-1){
-            this.currentTetromino.rotation = 0;
-        }
-        if(this.blockedTetromino()){
-            this.rotationTetrominoCCW();
-        }
+        this.rotate(1);
     }
     rotationTetrominoCCW(){
-        this.currentTetromino.rotation--;
-        if(this.currentTetromino.rotation<0){
-            this.currentTetromino.rotation = this.currentTetromino.shapes.length -1;
-        }
+        this.rotate(-1);
+    }
+    rotate(direction){
+        const tetromino = this.currentTetromino;
+        const before = tetromino.rotation;
+        const totalRotations = tetromino.shapes.length;
+        tetromino.rotation = (before + direction + totalRotations) % totalRotations;
         if(this.blockedTetromino()){
-            this.rotationTetrominoCW();
+            tetromino.rotation = before;
+        }else{
+            this.pieceChanged();
         }
     }
-    placeTetromino(){
+    placeTetromino(info = {}){
         const tetrominoPositions = this.currentTetromino.currentPositions();
-        for(let i = 0; i< tetrominoPositions.length; i++){
-            this.boardTetris.matriz
-                    [tetrominoPositions[i].row]
-                    [tetrominoPositions[i].column] = this.currentTetromino.id;
+        for (let i = 0; i < tetrominoPositions.length; i++){
+            const position = tetrominoPositions[i];
+            this.boardTetris.matriz[position.row][position.column] = this.currentTetromino.id;
         }
 
         const clearedRows = this.boardTetris.clearFullRows();
@@ -138,18 +158,23 @@ export class Game {
 
         if(this.boardTetris.gameOver()){
             this.ending = true;
-            this.boardTetris.draw(); // show the last piece in its place
+            this.boardTetris.draw();
             this.onSound("gameOver");
             this.endTimer = setTimeout(() => {
-                 this.gameOver = true;
+                this.gameOver = true;
             }, 500);
-            return true;
         }else{
-            this.onSound(clearedRows > 0 ? "clear" : "drop");
+            if (clearedRows > 0){
+                this.onSound("clear");
+            }else{
+                this.onSound("drop");
+            }
             this.currentTetromino = this.tetrominosBag.nextTetromino();
             this.next.listTetrominos = this.tetrominosBag.getThreeNextTetrominos();
             this.next.updateMatriz();
             this.canHold = true;
+            this.pieceNumber++;
+            this.pieceChanged(info);
         }
     }
     dropDistance(position){
@@ -171,11 +196,10 @@ export class Game {
         const dropDistance = this.tetrominoDropDistance();
         const tetrominoPositions = this.currentTetromino.currentPositions();
         for (let i = 0; i<tetrominoPositions.length; i++){
-           let position = this.boardTetris.getCoordinates (
+           const position = this.boardTetris.getCoordinates(
                 tetrominoPositions[i].column,
                 tetrominoPositions[i].row + dropDistance
            );
-           //draw Ghost block 
            this.boardTetris.drawSquare(position.x, position.y, this.boardTetris.cellSize, "#080D1B", "#F1F7FF", 20);
         }
     }
@@ -187,19 +211,24 @@ export class Game {
     }
 
     holdTetromino(){
-        if (!this.canHold) return;
+        if (!this.canHold){
+            return;
+        }
         if (this.hold.tetromino === null){
             this.hold.tetromino = this.currentTetromino;
             this.currentTetromino = this.tetrominosBag.nextTetromino();
         }else{
-            [this.currentTetromino, this.hold.tetromino] = [this.hold.tetromino, this.currentTetromino]
+            const heldTetromino = this.hold.tetromino;
+            this.hold.tetromino = this.currentTetromino;
+            this.currentTetromino = heldTetromino;
         }
         this.hold.updateMatriz();
         this.canHold = false;
+        this.pieceNumber++;
         this.onSound("hold");
+        this.pieceChanged({ hold: true });
     }
 
-    // La misma semilla produce la misma secuencia de piezas (anti-cheat)
     reset(seed = randomSeed()){
         clearTimeout(this.endTimer);
         this.seed = seed;
@@ -217,6 +246,7 @@ export class Game {
         this.currentTetromino = this.tetrominosBag.nextTetromino();
 
         this.canHold = true;
+        this.pieceNumber = 0;
         this.hold.restartMatriz();
         this.next.restartMatriz();
         this.next.listTetrominos = this.tetrominosBag.getThreeNextTetrominos();
@@ -226,7 +256,9 @@ export class Game {
 
     keyboard(){
         window.addEventListener("keydown", (evt)=>{
-            if (!this.isActive()) return;
+            if (!this.isActive()){
+                return;
+            }
             if(evt.key === "ArrowLeft"){
                 this.moveTetrominoLeft();
             }
@@ -236,15 +268,19 @@ export class Game {
             if(evt.key === "ArrowUp" && !this.keys.up){
                 const before = this.currentTetromino.rotation;
                 this.rotationTetrominoCW();
-                if (this.currentTetromino.rotation !== before) this.onSound("rotate");
+                if (this.currentTetromino.rotation !== before){
+                    this.onSound("rotate");
+                }
                 this.keys.up = true;
             }
             if(evt.key === "ArrowDown"){
                 this.keys.down = true;
             }
             if(evt.key === " "){
-                evt.preventDefault(); // space must not press a focused button
-                if (!evt.repeat) this.dropBlock();
+                evt.preventDefault(); // la barra espaciadora no debe presionar el botón enfocado
+                if (!evt.repeat){
+                    this.dropBlock();
+                }
             }
             if (evt.key === "c" || evt.key === "C"){
                 this.holdTetromino();
@@ -254,9 +290,9 @@ export class Game {
             if(evt.key === "ArrowUp"){
                 this.keys.up = false;
             }
-            if(evt.key === "ArrowDown"){   
+            if(evt.key === "ArrowDown"){
                 this.keys.down = false;
-            }                                                
+            }
         });
     }
 }

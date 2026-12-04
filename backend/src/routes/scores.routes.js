@@ -2,10 +2,11 @@ import { Router } from "express";
 import { crearScoresController } from "../controllers/scores.controller.js";
 import { puntajesRepository } from "../repositories/puntajes.repository.js";
 
-// Aquí se decide qué implementación de almacenamiento usa el controlador
-const { getScores, registerScore } = crearScoresController(puntajesRepository);
+const { getScores } = crearScoresController(puntajesRepository);
 
 export const scoresRouter = Router();
 
 scoresRouter.get("/", getScores);
-scoresRouter.post("/", registerScore);
+
+// Deshabilitado: registrar un puntaje directo se saltaba el anti-cheat
+// scoresRouter.post("/", registerScore);

@@ -1,7 +1,6 @@
 CREATE TABLE usuarios (
     id              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     username        VARCHAR(20) NOT NULL UNIQUE CHECK (char_length(username) >= 3),
-    -- Hash bcrypt generado en el backend; incluye el salt y el costo
     password_hash   TEXT NOT NULL,
     fecha_creacion  TIMESTAMPTZ NOT NULL DEFAULT now(),
     ultimo_login    TIMESTAMPTZ

@@ -2,10 +2,10 @@ import { Grid } from './grid.js'
 
 export class BoardTetris extends Grid {
     constructor(canvas, rows, cols, cellSize, space){
-        super (canvas, rows, cols, cellSize, space)
+        super(canvas, rows, cols, cellSize, space);
     }
     isInside(row, col){
-        return row>=0 && row<this.rows && col >=0 && col<this.cols;
+        return row >= 0 && row < this.rows && col >= 0 && col < this.cols;
     }
     isEmpty(row, col){
         return this.isInside(row, col) && this.matriz[row][col] === 0;
@@ -38,7 +38,7 @@ export class BoardTetris extends Grid {
         return cont;
     }
     gameOver(){
-        return !(this.isRowEmpty(0));
+        return !this.isRowEmpty(0);
     }
 }
 
@@ -70,7 +70,9 @@ export class BoardHold extends Grid{
     }
 
     updateMatriz(){
-        if (this.tetromino == null) return;
+        if (this.tetromino === null){
+            return;
+        }
         this.tetromino.reset();
         this.restartMatriz();
         const shape = this.tetromino.currentShape();

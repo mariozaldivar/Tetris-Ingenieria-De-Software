@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,30 +7,33 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Game (Figma: Desktop - 2) -->
     <section class="game screen">
       <div class="stage">
-        <p class="game-top-score">TOP SCORE<span id="game-top-score"></span></p>
-        <p class="game-score">SCORE: <span id="score">0</span> · LEVEL: <span id="level">1</span> · LINES: <span id="lines">0</span></p>
+        <p class="game-top-score">MEJOR PUNTAJE<span id="game-top-score"></span></p>
+        <p class="game-score">PUNTOS: <span id="score">0</span> · NIVEL: <span id="level">1</span> · LINEAS: <span id="lines">0</span></p>
 
         <div class="panel panel-hold">
-            <h2>HOLD</h2>
+            <h2>RESERVA</h2>
             <canvas id="canvas-hold"></canvas>
         </div>
         <div class="board">
             <canvas id="canvas-tetris"></canvas>
         </div>
         <div class="panel panel-next">
-            <h2>NEXT</h2>
+            <h2>SIGUIENTE</h2>
             <canvas id="canvas-next"></canvas>
         </div>
+        <aside class="panel panel-live" id="live-board">
+            <h2 id="live-board-title">EN VIVO</h2>
+            <ol class="live-list" id="live-board-list"></ol>
+            <p class="live-note" id="live-board-note"></p>
+        </aside>
 
-        <button class="game-home" id="btn-home" type="button"><img src="assets/home.svg" alt="Home"></button>
-        <button class="game-settings" id="btn-game-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+        <button class="game-home" id="btn-home" type="button"><img src="assets/home.svg" alt="Inicio"></button>
+        <button class="game-settings" id="btn-game-settings" type="button"><img src="assets/settings.svg" alt="Ajustes"></button>
       </div>
     </section>
 
-    <!-- Home (Figma: Desktop - 1) -->
     <main class="home screen" id="menu">
       <div class="stage">
         <div class="piece piece-orange" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -42,167 +45,204 @@
         <div class="piece piece-green" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
         <h1 class="home-title"><img src="assets/title.svg" alt="YourTetris"></h1>
-        <button class="home-play" id="btn-start" type="button"><img src="assets/play.svg" alt="Play"></button>
-        <p class="home-score">Last top score<span id="top-score"></span></p>
+        <button class="home-play" id="btn-start" type="button"><img src="assets/jugar.svg" alt="Jugar"></button>
+        <p class="home-score">Mejor puntaje<span id="top-score"></span></p>
+        <button class="home-board" id="btn-home-board" type="button" hidden></button>
 
-        <button class="home-icon home-user" id="btn-user" type="button"><img src="assets/user.svg" alt="User"></button>
-        <button class="home-icon home-settings" id="btn-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
-        <button class="home-icon home-ranking" id="btn-ranking" type="button"><img src="assets/ranking.svg" alt="Ranking"></button>
+        <button class="home-icon home-user" id="btn-user" type="button"><img src="assets/user.svg" alt="Usuario"></button>
+        <button class="home-signup" id="btn-home-signup" type="button" hidden>REGISTRARSE</button>
+        <button class="home-icon home-settings" id="btn-settings" type="button"><img src="assets/settings.svg" alt="Ajustes"></button>
+        <button class="home-icon home-ranking" id="btn-ranking" type="button"><img src="assets/ranking.svg" alt="Posiciones"></button>
+        <button class="home-icon home-scoreboards" id="btn-scoreboards" type="button"><img src="assets/scoreboards.svg" alt="Marcadores"></button>
       </div>
     </main>
 
-    <!-- Player (Figma: Desktop - 4) -->
     <section class="profile screen is-hidden" id="profile">
       <div class="stage">
         <button class="photo" id="btn-photo" type="button">
-            <img id="photo-image" alt="Your photo" hidden>
-            <span id="photo-hint">ADD PHOTO</span>
+            <img id="photo-image" alt="Tu foto" hidden>
+            <span id="photo-hint">AGREGAR FOTO</span>
         </button>
         <input id="photo-input" type="file" accept="image/*" hidden>
 
         <form class="username" data-field="username" novalidate>
-            <button class="field-value" type="submit" title="Change username"></button>
-            <input class="field-input" name="username" maxlength="12" autocomplete="off" aria-label="Username" hidden>
+            <button class="field-value" type="submit" title="Cambiar nombre"></button>
+            <input class="field-input" name="username" maxlength="12" autocomplete="off" aria-label="Usuario" hidden>
             <span class="field-error" role="alert"></span>
             <span class="field-error" id="photo-error" role="alert"></span>
         </form>
 
         <div class="player-info">
             <header>
-                <h2>PLAYER INFO</h2>
-                <p>SAVED ON THIS COMPUTER</p>
+                <h2>JUGADOR</h2>
+                <p>CON UNA CUENTA PUEDES CREAR MARCADORES</p>
             </header>
             <div class="player-info-body">
-            <h3>ONLINE ACCOUNT</h3>
+            <h3>CUENTA EN LÍNEA</h3>
             <form class="info-row" id="auth-form" novalidate>
                 <div>
-                    <span class="info-label"><span id="auth-label">USERNAME AND PASSWORD</span> <span class="field-error" id="auth-error" role="alert"></span></span>
+                    <span class="info-label"><span id="auth-label">INICIAR SESIÓN</span> <span class="field-error" id="auth-error" role="alert"></span></span>
                     <div class="auth-inputs">
-                        <input class="field-input" name="username" maxlength="20" autocomplete="username" placeholder="username" aria-label="Username">
-                        <input class="field-input" name="password" type="password" maxlength="72" autocomplete="current-password" placeholder="password" aria-label="Password">
+                        <input class="field-input" name="username" maxlength="20" autocomplete="username" placeholder="usuario" aria-label="Usuario">
+                        <input class="field-input" name="password" type="password" maxlength="72" autocomplete="current-password" placeholder="contraseña" aria-label="Contraseña">
                     </div>
                     <span class="info-id" id="auth-username" hidden></span>
                 </div>
-                <button type="submit" value="login">Log in</button>
-                <button type="submit" value="register">Sign up</button>
-                <button type="button" id="btn-logout" hidden>Log out</button>
-            </form>
-            <h3>ACCOUNT SETTINGS</h3>
-            <form class="info-row" data-field="email" novalidate>
-                <label>
-                    <span class="info-label">EMAIL <span class="field-error" role="alert"></span></span>
-                    <span class="field-value"></span>
-                    <input class="field-input" name="email" type="email" maxlength="100" autocomplete="email" hidden>
-                </label>
-                <button class="field-button" data-label="Edit" type="submit">Edit</button>
-            </form>
-            <form class="info-row" data-field="phone" novalidate>
-                <label>
-                    <span class="info-label">PHONE NUMBER <span class="field-error" role="alert"></span></span>
-                    <span class="field-value"></span>
-                    <input class="field-input" name="phone" type="tel" maxlength="24" autocomplete="tel" hidden>
-                </label>
-                <button class="field-button" data-label="Edit" type="submit">Edit</button>
-            </form>
-            <div class="info-row">
-                <div>
-                    <span class="info-label">USER ID</span>
-                    <span class="info-id" id="profile-id"></span>
-                </div>
-                <span class="info-read-only">Read only</span>
-            </div>
-            <form class="info-row" data-field="country" novalidate>
-                <label>
-                    <span class="info-label">COUNTRY <span class="field-error" role="alert"></span></span>
-                    <span class="field-value"></span>
-                    <select class="field-input" name="country" hidden><option value="">Not set</option></select>
-                </label>
-                <button class="field-button" data-label="Change" type="submit">Change</button>
+                <button type="submit" id="btn-auth-submit">Entrar</button>
+                <button type="button" id="btn-auth-switch">Registrarse</button>
+                <button type="button" id="btn-logout" hidden>Salir</button>
             </form>
             </div>
         </div>
 
-        <button class="profile-play" id="btn-profile-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
-        <button class="profile-home" id="btn-profile-home" type="button"><img src="assets/home.svg" alt="Home"></button>
-        <button class="profile-settings" id="btn-profile-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+        <button class="profile-play" id="btn-profile-play" type="button"><img src="assets/gamepad.svg" alt="Jugar"></button>
+        <button class="profile-home" id="btn-profile-home" type="button"><img src="assets/home.svg" alt="Inicio"></button>
+        <button class="profile-settings" id="btn-profile-settings" type="button"><img src="assets/settings.svg" alt="Ajustes"></button>
       </div>
     </section>
 
-    <!-- Settings (Figma: Desktop - 5) -->
     <section class="settings screen is-hidden" id="settings">
       <div class="stage">
-        <button class="settings-play" id="btn-settings-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
-        <button class="settings-home" id="btn-settings-home" type="button"><img src="assets/home.svg" alt="Home"></button>
+        <button class="settings-play" id="btn-settings-play" type="button"><img src="assets/gamepad.svg" alt="Jugar"></button>
+        <button class="settings-home" id="btn-settings-home" type="button"><img src="assets/home.svg" alt="Inicio"></button>
         <div class="settings-photo"><img id="settings-photo" alt="" hidden></div>
-        <p class="settings-username" id="settings-username">USERNAME</p>
+        <p class="settings-username" id="settings-username">USUARIO</p>
 
         <form class="settings-board" id="settings-form">
             <header>
-                <h2>GAME SETTINGS</h2>
-                <p>TUNE YOUR NEXT HIGH SCORE</p>
+                <h2>AJUSTES DEL JUEGO</h2>
+                <p>PREPÁRATE PARA TU PRÓXIMO RÉCORD</p>
             </header>
             <div class="settings-columns">
                 <div>
                     <h3>AUDIO</h3>
                     <label class="setting">
-                        <span class="setting-text"><b>Music</b><small>Keep the arcade soundtrack playing.</small></span>
+                        <span class="setting-text"><b>Música</b><small>Mantén sonando la música arcade.</small></span>
                         <input class="switch" name="music" type="checkbox" role="switch">
                     </label>
                     <label class="setting">
-                        <span class="setting-text"><b>Sound effects</b><small>Hear moves, drops and line clears.</small></span>
+                        <span class="setting-text"><b>Efectos de sonido</b><small>Escucha movimientos, caídas y líneas completas.</small></span>
                         <input class="switch" name="effects" type="checkbox" role="switch">
                     </label>
                     <label class="setting">
-                        <span class="setting-text"><b>Master volume</b><small>Set the overall game volume.</small></span>
+                        <span class="setting-text"><b>Volumen general</b><small>Ajusta el volumen de todo el juego.</small></span>
                         <input class="volume" name="volume" type="range" min="0" max="100" step="1"><span class="volume-text" id="settings-volume-text"></span>
                     </label>
                 </div>
                 <div>
-                    <h3>GAMEPLAY</h3>
+                    <h3>JUEGO</h3>
                     <label class="setting">
-                        <span class="setting-text"><b>Ghost piece</b><small>Preview where your piece will land.</small></span>
+                        <span class="setting-text"><b>Pieza fantasma</b><small>Muestra dónde caerá tu pieza.</small></span>
                         <input class="switch" name="ghost" type="checkbox" role="switch">
                     </label>
                     <label class="setting">
-                        <span class="setting-text"><b>Board grid</b><small>Keep the playfield guides visible.</small></span>
+                        <span class="setting-text"><b>Cuadrícula</b><small>Mantén visibles las guías del tablero.</small></span>
                         <input class="switch" name="grid" type="checkbox" role="switch">
                     </label>
                     <div class="setting">
-                        <span class="setting-text"><b>Controls</b><small>Arrow keys to move · Space to drop · C to hold</small></span>
-                        <span class="controls-type">KEYBOARD</span>
+                        <span class="setting-text"><b>Marcador en vivo</b><small>Dónde se ve mientras juegas.</small></span>
+                        <span class="segmented" role="radiogroup" aria-label="Marcador en vivo">
+                            <label><input type="radio" name="liveBoard" value="left"><span>IZQUIERDA</span></label>
+                            <label><input type="radio" name="liveBoard" value="right"><span>DERECHA</span></label>
+                            <label><input type="radio" name="liveBoard" value="off"><span>NO</span></label>
+                        </span>
+                    </div>
+                    <div class="setting">
+                        <span class="setting-text"><b>Controles</b><small>Flechas para mover · Espacio para soltar · C para reservar</small></span>
+                        <span class="controls-type">TECLADO</span>
                     </div>
                 </div>
             </div>
             <footer>
                 <p id="settings-message" role="status"></p>
-                <button class="settings-reset" id="btn-settings-reset" type="button">RESET DEFAULTS</button>
-                <button class="settings-save" type="submit">SAVE SETTINGS</button>
+                <button class="settings-reset" id="btn-settings-reset" type="button">RESTABLECER</button>
+                <button class="settings-save" type="submit">GUARDAR AJUSTES</button>
             </footer>
         </form>
       </div>
     </section>
 
-    <!-- Ranking (Figma: Desktop - 3) -->
     <section class="ranking screen is-hidden" id="ranking">
       <div class="stage">
         <div class="leaderboard">
             <header class="leaderboard-title">
-                <h2>TOP RANKS</h2>
-                <p>ALL-TIME LEADERBOARD</p>
+                <h2>POSICIONES</h2>
+                <p id="ranking-subtitle">MEJORES PUNTAJES DE SIEMPRE</p>
             </header>
             <div class="leaderboard-columns">
-                <span>RANK</span><span>PLAYER</span><span>BEST SCORE</span>
+                <span>LUGAR</span><span>JUGADOR</span><span>MEJOR PUNTAJE</span>
             </div>
             <ol id="ranking-list"></ol>
-            <p class="leaderboard-note">SCORES SAVED ON THIS COMPUTER</p>
+            <p class="leaderboard-note" id="ranking-note">PUNTAJES GUARDADOS EN ESTE EQUIPO</p>
         </div>
 
-        <button class="ranking-play" id="btn-ranking-play" type="button"><img src="assets/gamepad.svg" alt="Play"></button>
-        <button class="ranking-home" id="btn-ranking-home" type="button"><img src="assets/home.svg" alt="Home"></button>
-        <button class="ranking-settings" id="btn-ranking-settings" type="button"><img src="assets/settings.svg" alt="Settings"></button>
+        <button class="ranking-play" id="btn-ranking-play" type="button"><img src="assets/gamepad.svg" alt="Jugar"></button>
+        <button class="ranking-home" id="btn-ranking-home" type="button"><img src="assets/home.svg" alt="Inicio"></button>
+        <button class="ranking-settings" id="btn-ranking-settings" type="button"><img src="assets/settings.svg" alt="Ajustes"></button>
       </div>
     </section>
     
+
+    <section class="game-over screen is-hidden" id="game-over">
+      <div class="stage">
+        <form class="game-over-card" id="game-over-form" novalidate>
+            <h2>FIN DEL JUEGO</h2>
+            <p class="game-over-score"><span id="final-score">0</span></p>
+            <p class="game-over-stats">NIVEL <span id="final-level">1</span> · LÍNEAS <span id="final-lines">0</span></p>
+            <p class="game-over-verdict" id="game-over-verdict"></p>
+            <label class="game-over-name">
+                <span>TU NOMBRE</span>
+                <input id="game-over-name" name="nombre" maxlength="10" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="game-over-target" id="game-over-target"></p>
+            <p class="field-error" id="game-over-error" role="alert"></p>
+            <footer>
+                <button class="game-over-skip" id="btn-game-over-skip" type="button">OMITIR</button>
+                <button class="game-over-save" type="submit">GUARDAR PUNTAJE</button>
+            </footer>
+        </form>
+      </div>
+    </section>
+
+    <section class="scoreboards screen is-hidden" id="scoreboards">
+      <div class="stage">
+        <div class="player-info scoreboards-panel">
+            <header>
+                <h2>MARCADORES</h2>
+                <p>COMPARTE EL ENLACE PARA QUE OTROS JUEGUEN</p>
+            </header>
+            <div class="player-info-body">
+                <h3>JUGANDO EN</h3>
+                <div class="info-row">
+                    <div>
+                        <span class="info-label" id="active-board-label">ESTE EQUIPO</span>
+                        <input class="field-input board-link" id="active-board-link" readonly aria-label="Enlace para compartir" hidden>
+                    </div>
+                    <button type="button" id="btn-copy-active" hidden>Copiar</button>
+                    <button type="button" id="btn-play-offline" hidden>Jugar local</button>
+                </div>
+
+                <h3>MIS MARCADORES <span class="field-error" id="boards-error" role="alert"></span></h3>
+                <div class="info-row boards-login" id="boards-login" hidden>
+                    <span>NECESITAS UNA CUENTA PARA CREAR MARCADORES</span>
+                    <button type="button" id="btn-boards-login">Entrar</button>
+                    <button type="button" id="btn-boards-signup">Registrarse</button>
+                </div>
+                <form class="info-row" id="board-create-form" novalidate>
+                    <label>
+                        <span class="info-label">NUEVO MARCADOR</span>
+                        <input class="field-input" name="nombre" maxlength="50" autocomplete="off" placeholder="nombre">
+                    </label>
+                    <button type="submit">Crear</button>
+                </form>
+                <ul class="boards-list" id="boards-list"></ul>
+            </div>
+        </div>
+
+        <button class="scoreboards-play" id="btn-scoreboards-play" type="button"><img src="assets/gamepad.svg" alt="Jugar"></button>
+        <button class="scoreboards-home" id="btn-scoreboards-home" type="button"><img src="assets/home.svg" alt="Inicio"></button>
+      </div>
+    </section>
 
     <script src="main.js" type="module"></script>
 </body>

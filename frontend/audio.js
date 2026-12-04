@@ -1,10 +1,8 @@
-// Background music (a file) and sound effects (made by the browser, no files)
-
 const MUSIC_FILE = "assets/audio/music.mp3";
-const MUSIC_LEVEL = 0.6; // the music is a bit softer than the effects
+const MUSIC_LEVEL = 0.6;
 const EFFECTS_LEVEL = 0.3;
 
-// Each note: [frequency in Hz, start in seconds, length in seconds]
+// Cada nota: [frecuencia en Hz, inicio en segundos, duración en segundos]
 const effects = {
     move:     { wave: "square",   level: 0.35, notes: [[220, 0, 0.03]] },
     rotate:   { wave: "square",   level: 0.45, notes: [[330, 0, 0.04], [440, 0.03, 0.04]] },
@@ -19,12 +17,13 @@ music.loop = true;
 music.preload = "auto";
 
 let settings = null;
-let musicWanted = false; // true while a screen that has music is open
+let musicWanted = false;
 let context = null;
 
 function refreshMusic(){
     if (musicWanted && settings.music && !document.hidden){
-        music.play().catch(() => {}); // browsers block sound until the first click
+        // El navegador bloquea el sonido hasta el primer clic
+        music.play().catch(() => {});
     }else{
         music.pause();
     }
@@ -45,26 +44,43 @@ export function rewindMusic(){
     music.currentTime = 0;
 }
 
-export function playEffect(name){
-    if (!settings.effects || settings.volume === 0) return;
-    context ??= new AudioContext();
-    if (context.state === "suspended") context.resume();
+function playNote(wave, loudness, note){
+    const frequency = note[0];
+    const start = note[1];
+    const length = note[2];
 
-    const { wave, level, notes } = effects[name];
-    const loudness = settings.volume / 100 * EFFECTS_LEVEL * level;
-    notes.forEach(([frequency, start, length]) => {
-        const from = context.currentTime + start;
-        const oscillator = context.createOscillator();
-        const gain = context.createGain();
-        oscillator.type = wave;
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(loudness, from);
-        gain.gain.exponentialRampToValueAtTime(0.0001, from + length);
-        oscillator.connect(gain).connect(context.destination);
-        oscillator.start(from);
-        oscillator.stop(from + length);
-    });
+    const from = context.currentTime + start;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+
+    oscillator.type = wave;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(loudness, from);
+    gain.gain.exponentialRampToValueAtTime(0.0001, from + length);
+
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(from);
+    oscillator.stop(from + length);
 }
 
-// The game stops when the tab is hidden, so the music does too
+export function playEffect(name){
+    if (!settings.effects || settings.volume === 0){
+        return;
+    }
+
+    if (context === null){
+        context = new AudioContext();
+    }
+    if (context.state === "suspended"){
+        context.resume();
+    }
+
+    const effect = effects[name];
+    const loudness = settings.volume / 100 * EFFECTS_LEVEL * effect.level;
+    for (const note of effect.notes){
+        playNote(effect.wave, loudness, note);
+    }
+}
+
 document.addEventListener("visibilitychange", refreshMusic);

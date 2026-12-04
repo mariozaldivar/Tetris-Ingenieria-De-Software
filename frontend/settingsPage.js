@@ -1,6 +1,6 @@
-import {defaultSettings, getSettings, saveSettings} from './settings.js'
-import {getProfile} from './profile.js'
-import {playEffect} from './audio.js'
+import { defaultSettings, getSettings, saveSettings } from './settings.js'
+import { getProfile } from './profile.js'
+import { playEffect } from './audio.js'
 
 const form = document.getElementById("settings-form");
 const volumeText = document.getElementById("settings-volume-text");
@@ -12,43 +12,71 @@ const switches = ["music", "effects", "ghost", "grid"];
 let applySettings = () => {};
 
 function readForm(){
-    const settings = { volume: Number(form.elements.volume.value) };
-    switches.forEach(name => settings[name] = form.elements[name].checked);
+    const settings = {
+        volume: Number(form.elements.volume.value),
+        liveBoard: form.elements.liveBoard.value
+    };
+    for (const name of switches){
+        settings[name] = form.elements[name].checked;
+    }
     return settings;
 }
 
 function fillForm(settings){
-    switches.forEach(name => form.elements[name].checked = settings[name]);
+    for (const name of switches){
+        form.elements[name].checked = settings[name];
+    }
     form.elements.volume.value = settings.volume;
+    form.elements.liveBoard.value = settings.liveBoard;
 }
 
-// Changes are heard and seen right away, but only SAVE SETTINGS keeps them
+function hasChanges(settings){
+    const saved = getSettings();
+    for (const name of Object.keys(settings)){
+        if (settings[name] !== saved[name]){
+            return true;
+        }
+    }
+    return false;
+}
+
+// Los cambios se oyen y se ven al momento, pero solo GUARDAR AJUSTES los conserva
 function preview(){
     const settings = readForm();
-    const saved = getSettings();
-    const changed = Object.keys(settings).some(name => settings[name] !== saved[name]);
+
     volumeText.textContent = `${settings.volume}%`;
     form.elements.volume.style.setProperty("--value", settings.volume / 100);
-    message.textContent = changed ? "You have unsaved changes." : "Your game. Your rules.";
+
+    if (hasChanges(settings)){
+        message.textContent = "Tienes cambios sin guardar.";
+    }else{
+        message.textContent = "Tu juego. Tus reglas.";
+    }
+
     applySettings(settings);
 }
 
 form.addEventListener("input", preview);
+
 form.addEventListener("change", evt => {
-    if (evt.target.name === "effects" || evt.target.name === "volume") playEffect("rotate");
+    if (evt.target.name === "effects" || evt.target.name === "volume"){
+        playEffect("rotate");
+    }
 });
+
 form.addEventListener("submit", evt => {
     evt.preventDefault();
     saveSettings(readForm());
     preview();
-    message.textContent = "Settings saved!";
+    message.textContent = "¡Ajustes guardados!";
 });
+
 document.getElementById("btn-settings-reset").addEventListener("click", () => {
     fillForm(defaultSettings);
     preview();
 });
 
-// Loads the saved settings and calls apply(settings) now and on every change
+// Carga los ajustes guardados y llama apply(settings) ahora y en cada cambio
 export function startSettings(apply){
     applySettings = apply;
     discardSettings();
@@ -62,7 +90,17 @@ export function discardSettings(){
 export async function showSettings(){
     discardSettings();
     const profile = await getProfile();
-    username.textContent = profile.username || "USERNAME";
-    photo.hidden = !profile.photo;
-    if (profile.photo) photo.src = profile.photo;
+
+    if (profile.username){
+        username.textContent = profile.username;
+    }else{
+        username.textContent = "USUARIO";
+    }
+
+    if (profile.photo){
+        photo.hidden = false;
+        photo.src = profile.photo;
+    }else{
+        photo.hidden = true;
+    }
 }

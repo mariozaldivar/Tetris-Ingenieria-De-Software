@@ -10,16 +10,18 @@ class Position{
 class Tetromino{
     constructor(canvas, cellSize, shapes = [], initPosition = new Position(), id=1){
         this.canvas = canvas;
-        this.ctx = this.canvas?.getContext("2d");
+        this.ctx = null;
+        if (canvas){
+            this.ctx = canvas.getContext("2d");
+        }
         this.cellSize = cellSize;
         this.shapes = shapes;
         this.rotation = 0;
         this.initPosition = initPosition;
         this.position = new Position(this.initPosition.row, this.initPosition.column);
         this.id = id;
-
     }
-    getColorPalette(id){ // same colors as the pieces on the home screen
+    getColorPalette(id){
         const palette = {
             1:{ fill: "#FE941B", edge: "#7A3B06", light: "#FFDB7AD9", dark: "#A84A04CC" }, // T
             2:{ fill: "#1EC923", edge: "#09570E", light: "#94FF99D9", dark: "#097511CC" }, // O
@@ -33,7 +35,7 @@ class Tetromino{
     }
     drawBlock(x,y,id){
         const palette = this.getColorPalette(id);
-        const edge = this.cellSize * 1.3 / 62.4;  // proportions from the Figma block
+        const edge = this.cellSize * 1.3 / 62.4; // proporciones del bloque en Figma
         const bevel = this.cellSize * 2.6 / 62.4;
         const size = this.cellSize - edge*2;
         const left = x + edge;
@@ -44,11 +46,11 @@ class Tetromino{
         this.ctx.fillStyle = palette.fill;
         this.ctx.fillRect(left, top, size, size);
 
-        this.ctx.fillStyle = palette.dark; // bottom and right
+        this.ctx.fillStyle = palette.dark;
         this.ctx.fillRect(left, top + size - bevel, size, bevel);
         this.ctx.fillRect(left + size - bevel, top, bevel, size - bevel);
 
-        this.ctx.fillStyle = palette.light; // top and left
+        this.ctx.fillStyle = palette.light;
         this.ctx.fillRect(left, top, size, bevel);
         this.ctx.fillRect(left, top + bevel, bevel, size - bevel);
     }
@@ -188,14 +190,18 @@ class TetrominosBag{
         ]
         this.bag.length = 0;
 
-        tetrominosTypes.forEach((type)=>{
+        for (const type of tetrominosTypes){
             this.bag.push(new Tetromino(
                 this.canvas, this.cellSize, type.shapes, type.initPosition, type.id
-            ));     
-        });
-        for(let i = this.bag.length - 1; i>0; i-- ){
-            let j = Math.floor(this.random() * (i+1));
-            [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]
+            ));
+        }
+
+        // Fisher-Yates con el generador de la semilla
+        for (let i = this.bag.length - 1; i > 0; i--){
+            const j = Math.floor(this.random() * (i + 1));
+            const temporal = this.bag[i];
+            this.bag[i] = this.bag[j];
+            this.bag[j] = temporal;
         }
     }
     getNextTetromino(){
