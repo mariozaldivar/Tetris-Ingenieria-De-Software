@@ -1,4 +1,4 @@
-export const errorHandler = (err, req, res, next) => {
+export function errorHandler(err, req, res, next) {
   let statusCode = res.statusCode;
 
   // Errores del propio Express, por ejemplo un JSON mal formado
@@ -19,4 +19,4 @@ export const errorHandler = (err, req, res, next) => {
   }
 
   res.json({ error: err.message });
-};
+}

@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { config } from "../config/index.js";
 
-export const requireAuth = (req, res, next) => {
+export function requireAuth(req, res, next) {
   const authorization = req.headers.authorization;
 
   if (!authorization || !authorization.startsWith("Bearer ")) {
@@ -26,4 +26,4 @@ export const requireAuth = (req, res, next) => {
   };
 
   next();
-};
+}

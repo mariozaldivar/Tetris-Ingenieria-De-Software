@@ -2,13 +2,13 @@ import { esUuid, limpiarTexto } from "../utils/validation.js";
 
 const NOMBRE_MAX = 50;
 
-export const crearScoreboardsController = (almacenamiento) => {
-  const listScoreboards = async (req, res) => {
+export function crearScoreboardsController(almacenamiento) {
+  async function listScoreboards(req, res) {
     const scoreboards = await almacenamiento.listarDeUsuario(req.user.id);
     res.status(200).json(scoreboards);
-  };
+  }
 
-  const createScoreboard = async (req, res) => {
+  async function createScoreboard(req, res) {
     const body = req.body || {};
     const nombre = limpiarTexto(body.nombre);
 
@@ -25,9 +25,9 @@ export const crearScoreboardsController = (almacenamiento) => {
     }
 
     res.status(201).json(scoreboard);
-  };
+  }
 
-  const renameScoreboard = async (req, res) => {
+  async function renameScoreboard(req, res) {
     const id = req.params.id;
     const body = req.body || {};
     const nombre = limpiarTexto(body.nombre);
@@ -51,7 +51,7 @@ export const crearScoreboardsController = (almacenamiento) => {
     }
 
     res.status(200).json(scoreboard);
-  };
+  }
 
   return { listScoreboards, createScoreboard, renameScoreboard };
-};
+}

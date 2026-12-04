@@ -3,8 +3,8 @@ import { esUuid, limpiarTexto } from "../utils/validation.js";
 const NOMBRE_MAX = 10;
 const MAX_PUNTAJE = 2147483647; // límite de INTEGER en Postgres
 
-export const crearRegistroPuntajes = (almacenamiento) => {
-  const registrar = async ({ idScoreboard, nombre, veredicto }) => {
+export function crearRegistroPuntajes(almacenamiento) {
+  async function registrar({ idScoreboard, nombre, veredicto }) {
     const nombreLimpio = limpiarTexto(nombre);
 
     if (!veredicto || !veredicto.valida) {
@@ -35,7 +35,7 @@ export const crearRegistroPuntajes = (almacenamiento) => {
     }
 
     return { guardado };
-  };
+  }
 
   return { registrar };
-};
+}

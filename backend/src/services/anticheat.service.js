@@ -14,7 +14,7 @@ for (const tipo of Object.values(TetrominoTypes)) {
   formasPorId[tipo.id] = tipo.shapes;
 }
 
-export const crearSesion = (idScoreboard, tiempoCliente, ahora = Date.now()) => {
+export function crearSesion(idScoreboard, tiempoCliente, ahora = Date.now()) {
   const seed = randomInt(2 ** 32);
   const game = new Game(null, 20, 10, 0, 0, null, null);
   game.reset(seed);
@@ -32,22 +32,22 @@ export const crearSesion = (idScoreboard, tiempoCliente, ahora = Date.now()) => 
     terminada: false,
     guardada: false,
   };
-};
+}
 
-const estadoPieza = (tetromino) => {
+function estadoPieza(tetromino) {
   return {
     id: tetromino.id,
     rotation: tetromino.rotation,
     row: tetromino.position.row,
     column: tetromino.position.column,
   };
-};
+}
 
-const mismaPieza = (a, b) => {
+function mismaPieza(a, b) {
   return a.id === b.id && a.rotation === b.rotation && a.row === b.row && a.column === b.column;
-};
+}
 
-const cabe = (game, pieza) => {
+function cabe(game, pieza) {
   const formas = formasPorId[pieza.id];
   if (!formas) {
     return false;
@@ -66,16 +66,16 @@ const cabe = (game, pieza) => {
     }
   }
   return true;
-};
+}
 
-const puedeBajar = (game) => {
+function puedeBajar(game) {
   const pieza = estadoPieza(game.currentTetromino);
   pieza.row = pieza.row + 1;
   return cabe(game, pieza);
-};
+}
 
 // La misma pieza cambió de lugar: tuvo que moverse una casilla o girar un paso
-const clasificarMovimiento = (game, mensaje) => {
+function clasificarMovimiento(game, mensaje) {
   const actual = estadoPieza(game.currentTetromino);
   const reportada = mensaje.pieza;
 
@@ -114,10 +114,10 @@ const clasificarMovimiento = (game, mensaje) => {
     return "rotarCCW";
   }
   return null;
-};
+}
 
 // Salió la siguiente pieza: por un hold, porque la anterior se fijó, o por un hard drop
-const clasificarPiezaNueva = (game, mensaje) => {
+function clasificarPiezaNueva(game, mensaje) {
   if (mensaje.hold) {
     return "hold";
   }
@@ -131,9 +131,9 @@ const clasificarPiezaNueva = (game, mensaje) => {
   }
 
   return "fijado";
-};
+}
 
-export const clasificar = (game, mensaje) => {
+export function clasificar(game, mensaje) {
   if (mensaje.n === game.pieceNumber) {
     return clasificarMovimiento(game, mensaje);
   }
@@ -141,9 +141,9 @@ export const clasificar = (game, mensaje) => {
     return clasificarPiezaNueva(game, mensaje);
   }
   return null;
-};
+}
 
-const piezaEsperada = (game, transicion) => {
+function piezaEsperada(game, transicion) {
   let tetromino = game.tetrominosBag.getThreeNextTetrominos()[0];
   if (transicion === "hold" && game.hold.tetromino) {
     tetromino = game.hold.tetromino;
@@ -155,19 +155,19 @@ const piezaEsperada = (game, transicion) => {
     row: tetromino.initPosition.row,
     column: tetromino.initPosition.column,
   };
-};
+}
 
-const esGravedad = (contexto) => {
+function esGravedad(contexto) {
   if (contexto.transicion === "gravedad") {
     return true;
   }
   return contexto.transicion === "fijado" && contexto.falling;
-};
+}
 
 // Cada chequeo recibe (sesion, contexto) y regresa el motivo si detecta una trampa, o null.
 // contexto = mensaje del cliente + { transicion, recibido }. Solo leen la sesión, no la modifican.
 
-const secuencia = (sesion, contexto) => {
+function secuencia(sesion, contexto) {
   if (contexto.tipo !== "pieza") {
     return null;
   }
@@ -177,9 +177,9 @@ const secuencia = (sesion, contexto) => {
     return null;
   }
   return `mensaje fuera de orden (esperaba ${esperado}, llegó ${contexto.seq})`;
-};
+}
 
-const movimientoPosible = (sesion, contexto) => {
+function movimientoPosible(sesion, contexto) {
   if (contexto.tipo !== "pieza") {
     return null;
   }
@@ -188,9 +188,9 @@ const movimientoPosible = (sesion, contexto) => {
     return null;
   }
   return "movimiento imposible para la pieza actual";
-};
+}
 
-const piezaNuevaCorrecta = (sesion, contexto) => {
+function piezaNuevaCorrecta(sesion, contexto) {
   const transicionesConPiezaNueva = ["hold", "hardDrop", "fijado"];
   if (!transicionesConPiezaNueva.includes(contexto.transicion)) {
     return null;
@@ -205,9 +205,9 @@ const piezaNuevaCorrecta = (sesion, contexto) => {
     return null;
   }
   return "la pieza nueva no es la que tocaba";
-};
+}
 
-const relojDelCliente = (sesion, contexto) => {
+function relojDelCliente(sesion, contexto) {
   if (typeof contexto.tiempo !== "number") {
     return "mensaje sin tiempo";
   }
@@ -222,9 +222,9 @@ const relojDelCliente = (sesion, contexto) => {
     return "el reloj del cliente va atrasado";
   }
   return null;
-};
+}
 
-const gravedadNoMasRapida = (sesion, contexto) => {
+function gravedadNoMasRapida(sesion, contexto) {
   if (!esGravedad(contexto)) {
     return null;
   }
@@ -236,9 +236,9 @@ const gravedadNoMasRapida = (sesion, contexto) => {
     return null;
   }
   return `la pieza cayó por gravedad demasiado rápido (${Math.round(intervalo)} ms)`;
-};
+}
 
-const piezaNoSeQuedaQuieta = (sesion, contexto) => {
+function piezaNoSeQuedaQuieta(sesion, contexto) {
   if (contexto.tipo === "fin") {
     return null;
   }
@@ -253,9 +253,9 @@ const piezaNoSeQuedaQuieta = (sesion, contexto) => {
     return null;
   }
   return `la pieza dejó de caer durante ${Math.round(quieta)} ms`;
-};
+}
 
-const juegoTerminado = (sesion, contexto) => {
+function juegoTerminado(sesion, contexto) {
   if (contexto.tipo !== "fin" || contexto.abandono) {
     return null;
   }
@@ -264,9 +264,9 @@ const juegoTerminado = (sesion, contexto) => {
     return null;
   }
   return "el juego no terminó en el servidor";
-};
+}
 
-const puntajeCoincide = (sesion, contexto) => {
+function puntajeCoincide(sesion, contexto) {
   if (contexto.tipo !== "fin") {
     return null;
   }
@@ -276,7 +276,7 @@ const puntajeCoincide = (sesion, contexto) => {
     return null;
   }
   return `puntaje del cliente (${contexto.puntaje}) distinto al del servidor (${puntajeServidor})`;
-};
+}
 
 export const chequeos = [
   secuencia,
@@ -289,7 +289,7 @@ export const chequeos = [
   puntajeCoincide,
 ];
 
-export const aplicarChequeos = (sesion, contexto) => {
+export function aplicarChequeos(sesion, contexto) {
   const motivos = [];
   for (const chequeo of chequeos) {
     const motivo = chequeo(sesion, contexto);
@@ -307,10 +307,10 @@ export const aplicarChequeos = (sesion, contexto) => {
     sesion.discrepancias.push({ seq, motivo });
   }
   return motivos;
-};
+}
 
 // Ante un movimiento imposible se adopta la posición reportada para seguir validando lo que sigue
-const adoptarPosicionReportada = (game, contexto) => {
+function adoptarPosicionReportada(game, contexto) {
   const tetromino = game.currentTetromino;
   if (contexto.n !== game.pieceNumber || contexto.pieza.id !== tetromino.id) {
     return;
@@ -319,9 +319,9 @@ const adoptarPosicionReportada = (game, contexto) => {
   tetromino.rotation = contexto.pieza.rotation;
   tetromino.position.row = contexto.pieza.row;
   tetromino.position.column = contexto.pieza.column;
-};
+}
 
-const aplicarTransicion = (sesion, contexto) => {
+function aplicarTransicion(sesion, contexto) {
   const game = sesion.game;
 
   switch (contexto.transicion) {
@@ -362,9 +362,9 @@ const aplicarTransicion = (sesion, contexto) => {
     sesion.ultimaGravedadCliente = contexto.tiempo;
     sesion.ultimaGravedadServidor = contexto.recibido;
   }
-};
+}
 
-export const procesarMensaje = (sesion, mensaje, recibido = Date.now()) => {
+export function procesarMensaje(sesion, mensaje, recibido = Date.now()) {
   const contexto = { ...mensaje, recibido };
 
   if (mensaje.tipo === "pieza") {
@@ -388,9 +388,9 @@ export const procesarMensaje = (sesion, mensaje, recibido = Date.now()) => {
     transicion = contexto.transicion;
   }
   return { transicion, motivos };
-};
+}
 
-export const terminarPartida = (sesion, mensaje, recibido = Date.now()) => {
+export function terminarPartida(sesion, mensaje, recibido = Date.now()) {
   const game = sesion.game;
 
   // La pieza que causó el game over todavía no se ha fijado en el servidor
@@ -406,12 +406,12 @@ export const terminarPartida = (sesion, mensaje, recibido = Date.now()) => {
   aplicarChequeos(sesion, { ...mensaje, recibido });
   sesion.terminada = true;
   return veredicto(sesion);
-};
+}
 
-export const veredicto = (sesion) => {
+export function veredicto(sesion) {
   return {
     valida: sesion.discrepancias.length === 0,
     puntaje: sesion.game.score,
     motivos: sesion.discrepancias,
   };
-};
+}

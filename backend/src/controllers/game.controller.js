@@ -19,22 +19,22 @@ import { crearSesion, procesarMensaje, terminarPartida, veredicto } from "../ser
 const LIMITE_SIN_HEALTH = 5000;
 const INTERVALO_VIGILANCIA = 1000;
 
-const log = (id, texto) => {
+function log(id, texto) {
   console.log(`[ws ${id}] ${texto}`);
-};
+}
 
-const describirPieza = (pieza) => {
+function describirPieza(pieza) {
   return `pieza ${pieza.id} r${pieza.rotation} (${pieza.row},${pieza.column})`;
-};
+}
 
-const describirMotivos = (motivos) => {
+function describirMotivos(motivos) {
   if (motivos.length === 0) {
     return "✓";
   }
   return `✗ ${motivos.join("; ")}`;
-};
+}
 
-const describirEstado = (sesion) => {
+function describirEstado(sesion) {
   if (!sesion) {
     return "sin partida";
   }
@@ -42,9 +42,9 @@ const describirEstado = (sesion) => {
     return "partida terminada";
   }
   return "partida sin terminar (no se guarda)";
-};
+}
 
-export const crearServidorPartidas = (httpServer, registro) => {
+export function crearServidorPartidas(httpServer, registro) {
   const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
 
   wss.on("connection", (socket, req) => {
@@ -54,13 +54,13 @@ export const crearServidorPartidas = (httpServer, registro) => {
 
     log(id, `conexión desde ${req.socket.remoteAddress}`);
 
-    const enviar = (mensaje) => {
+    function enviar(mensaje) {
       if (socket.readyState === socket.OPEN) {
         socket.send(JSON.stringify(mensaje));
       }
-    };
+    }
 
-    const vigilarHealth = () => {
+    function vigilarHealth() {
       if (!sesion || sesion.terminada) {
         return;
       }
@@ -71,11 +71,11 @@ export const crearServidorPartidas = (httpServer, registro) => {
       sesion.discrepancias.push({ seq: sesion.seq, motivo: "dejaron de llegar health checks" });
       log(id, "✗ sin health check: la partida queda inválida");
       ultimoMensaje = Date.now();
-    };
+    }
 
     const vigilancia = setInterval(vigilarHealth, INTERVALO_VIGILANCIA);
 
-    const startGame = (mensaje) => {
+    function startGame(mensaje) {
       let idScoreboard = null;
       if (esUuid(mensaje.idScoreboard)) {
         idScoreboard = mensaje.idScoreboard;
@@ -89,9 +89,9 @@ export const crearServidorPartidas = (httpServer, registro) => {
         destino = idScoreboard;
       }
       log(id, `startGame semilla=${sesion.seed} scoreboard=${destino}`);
-    };
+    }
 
-    const pieza = (mensaje) => {
+    function pieza(mensaje) {
       const resultado = procesarMensaje(sesion, mensaje);
 
       let transicion = "?";
@@ -101,16 +101,16 @@ export const crearServidorPartidas = (httpServer, registro) => {
 
       const estado = describirMotivos(resultado.motivos);
       log(id, `#${mensaje.seq} ${transicion} ${describirPieza(mensaje.pieza)} score=${sesion.game.score} ${estado}`);
-    };
+    }
 
-    const health = (mensaje) => {
+    function health(mensaje) {
       const resultado = procesarMensaje(sesion, mensaje);
       if (resultado.motivos.length > 0) {
         log(id, `health ${describirMotivos(resultado.motivos)}`);
       }
-    };
+    }
 
-    const fin = (mensaje) => {
+    function fin(mensaje) {
       const resultado = terminarPartida(sesion, mensaje);
       enviar({ tipo: "veredicto", ...resultado });
 
@@ -128,18 +128,18 @@ export const crearServidorPartidas = (httpServer, registro) => {
       for (const discrepancia of resultado.motivos) {
         log(id, `   motivo (#${discrepancia.seq}): ${discrepancia.motivo}`);
       }
-    };
+    }
 
-    const guardar = async (mensaje) => {
+    async function guardar(mensaje) {
       let nombre = "";
       if (typeof mensaje.nombre === "string") {
         nombre = mensaje.nombre.trim();
       }
 
-      const rechazar = (motivo) => {
+      function rechazar(motivo) {
         enviar({ tipo: "error", mensaje: motivo });
         log(id, `guardar "${nombre}" rechazado: ${motivo}`);
-      };
+      }
 
       if (!sesion.terminada) {
         rechazar("La partida no ha terminado");
@@ -165,7 +165,7 @@ export const crearServidorPartidas = (httpServer, registro) => {
       sesion.guardada = true;
       enviar({ tipo: "guardado", puntaje: resultado.guardado.puntaje });
       log(id, `guardado "${nombre}" ${resultado.guardado.puntaje} pts en ${sesion.idScoreboard}`);
-    };
+    }
 
     const manejadores = { startGame, pieza, health, fin, guardar };
 
@@ -207,4 +207,4 @@ export const crearServidorPartidas = (httpServer, registro) => {
   });
 
   return wss;
-};
+}

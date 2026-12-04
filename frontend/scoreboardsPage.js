@@ -102,7 +102,7 @@ function boardRow(board){
 
     const rename = createButton("Renombrar");
 
-    const save = async () => {
+    async function save(){
         try{
             const renamed = await renameScoreboard(board.id, input.value.trim());
             if (isActive){
@@ -112,7 +112,7 @@ function boardRow(board){
         }catch(err){
             error.textContent = err.message;
         }
-    };
+    }
 
     rename.addEventListener("click", () => {
         if (!input.hidden){

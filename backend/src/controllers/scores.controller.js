@@ -3,8 +3,8 @@ import { esUuid } from "../utils/validation.js";
 const LIMITE_DEFAULT = 10;
 const LIMITE_MAX = 100;
 
-export const crearScoresController = (almacenamiento) => {
-  const getScores = async (req, res) => {
+export function crearScoresController(almacenamiento) {
+  async function getScores(req, res) {
     const id = req.query.id;
 
     let limite = LIMITE_DEFAULT;
@@ -30,10 +30,10 @@ export const crearScoresController = (almacenamiento) => {
     }
 
     res.status(200).json(leaderboard);
-  };
+  }
 
   // Deshabilitado: registrar un puntaje directo se saltaba el anti-cheat
-  // const registerScore = async (req, res) => {
+  // async function registerScore(req, res) {
   //   const { nombre, puntaje, id_scoreboard } = req.body || {};
   //   const nombreLimpio = limpiarTexto(nombre);
   //
@@ -64,7 +64,7 @@ export const crearScoresController = (almacenamiento) => {
   //   }
   //
   //   res.status(201).json(guardado);
-  // };
+  // }
 
   return { getScores };
-};
+}

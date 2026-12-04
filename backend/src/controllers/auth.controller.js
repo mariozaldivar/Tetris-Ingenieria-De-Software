@@ -5,8 +5,8 @@ import { config } from "../config/index.js";
 const SALT_ROUNDS = 12;
 const USERNAME_REGEX = /^[a-zA-Z0-9_]{3,20}$/;
 
-export const crearAuthController = (usuarios) => {
-  const register = async (req, res) => {
+export function crearAuthController(usuarios) {
+  async function register(req, res) {
     const { username, password } = req.body || {};
 
     if (typeof username !== "string" || !USERNAME_REGEX.test(username)) {
@@ -28,9 +28,9 @@ export const crearAuthController = (usuarios) => {
     }
 
     res.status(201).json(usuario);
-  };
+  }
 
-  const login = async (req, res) => {
+  async function login(req, res) {
     const { username, password } = req.body || {};
 
     if (typeof username !== "string" || typeof password !== "string") {
@@ -54,9 +54,9 @@ export const crearAuthController = (usuarios) => {
     await usuarios.registrarLogin(usuario.id);
 
     res.status(200).json({ token: generarToken(usuario) });
-  };
+  }
 
-  const me = async (req, res) => {
+  async function me(req, res) {
     const usuario = await usuarios.buscarPorId(req.user.id);
 
     if (!usuario) {
@@ -65,12 +65,12 @@ export const crearAuthController = (usuarios) => {
     }
 
     res.status(200).json(usuario);
-  };
+  }
 
   return { register, login, me };
-};
+}
 
-const generarToken = (usuario) => {
+function generarToken(usuario) {
   const payload = {
     sub: usuario.id,
     username: usuario.username,
@@ -79,4 +79,4 @@ const generarToken = (usuario) => {
   return jwt.sign(payload, config.jwt.secret, {
     expiresIn: config.jwt.expiresIn,
   });
-};
+}

@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YourTetris — Proyecto ordinario</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="footer-brand">YourTetris — Ingeniería de Software I</div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ===================== PORTADA ===================== -->
+      <section id="cover" data-state="is-cover">
+        <div class="cover-grid">
+          <div class="cover-left">
+            <img class="logo" src="img/logo.png" alt="Universidad Anáhuac Mayab">
+            <p class="kicker sec-intro"><b>Proyecto del examen ordinario</b> · Ingeniería de Software I</p>
+            <h1>YourTetris</h1>
+            <p class="sub">Un Tetris web con marcadores que se comparten por enlace y un anti-cheat que valida cada partida en el servidor.</p>
+            <div class="meta">
+              <p>Marco Daniel Cruz Ixta · Carola Mera Dragustinovis · Mario Andrés Zaldívar de la Cruz</p>
+              <p class="m">Ingeniería en TI y Negocios Digitales · Mtro. Fabricio A. Suárez Domínguez · 04/12/26</p>
+            </div>
+          </div>
+          <div class="cover-right">
+            <div class="well" id="well"></div>
+            <p class="well-cap">tetris.mariozaldivar.com</p>
+          </div>
+        </div>
+        <aside class="notes">Saludo. Somos el equipo de YourTetris; en 10 minutos cubrimos la documentación, los aspectos técnicos con demo del backend y el reporte.</aside>
+      </section>
+
+      <!-- ===================== AGENDA ===================== -->
+      <section id="agenda" class="sec-intro agenda">
+        <p class="kicker"><span class="tm" data-s="Z"></span><b>00</b> — Agenda</p>
+        <h2>Tres bloques, tres expositores</h2>
+        <div class="content" style="justify-content:center;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:24px;">
+            <div class="card" style="--sec:var(--I)">
+              <p class="tag">Bloque A</p>
+              <h3>Documentación del proyecto</h3>
+              <ul>
+                <li>Nombre, problema y objetivos</li>
+                <li>Público objetivo y mercado</li>
+                <li>Metodología y requisitos</li>
+              </ul>
+              <p class="who">Marco Daniel Cruz Ixta</p>
+            </div>
+            <div class="card" style="--sec:var(--J)">
+              <p class="tag">Bloque B</p>
+              <h3>Aspectos técnicos</h3>
+              <ul>
+                <li>Historias de usuario</li>
+                <li>Arquitectura, lenguajes y BD</li>
+                <li>Anti-cheat, diagramas UML y despliegue</li>
+                <li>Demo del backend</li>
+              </ul>
+              <p class="who">Mario Andrés Zaldívar de la Cruz</p>
+            </div>
+            <div class="card" style="--sec:var(--S)">
+              <p class="tag">Bloque C</p>
+              <h3>Reporte y calidad</h3>
+              <ul>
+                <li>UX/UI y pruebas</li>
+                <li>Control de versiones y tablero</li>
+                <li>Seguridad, impacto y evolución</li>
+                <li>Conclusiones</li>
+              </ul>
+              <p class="who">Carola Mera Dragustinovis</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Cada integrante dice su nombre y qué parte expone. (Ajustar el reparto si es distinto.)</aside>
+      </section>
+
+      <!-- ===================== A1. NOMBRE Y PROBLEMA ===================== -->
+      <section id="problema" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Nombre y problema</p>
+        <h2>“Tu Tetris”: <span class="hl">tu marcador</span>, tus reglas de competencia</h2>
+        <div class="content">
+          <p class="lead">Un usuario registrado crea su propio marcador y comparte el enlace. Sus amigos juegan sin cuenta y compiten por el primer lugar.</p>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:18px;">
+            <div class="card bar" style="--sec:var(--Z)">
+              <p class="tag">Problema 1</p>
+              <h3>Leaderboards sin credibilidad</h3>
+              <p>Muchos Tetris independientes no verifican puntajes: cualquiera puede inventar uno.</p>
+            </div>
+            <div class="card bar" style="--sec:var(--L)">
+              <p class="tag">Problema 2</p>
+              <h3>Fricción para jugar</h3>
+              <p>Unos obligan a crear cuenta; otros no permiten competir aunque quieras.</p>
+            </div>
+            <div class="card bar" style="--sec:var(--T)">
+              <p class="tag">Problema 3</p>
+              <h3>Sin marcador personal</h3>
+              <p>No hay un Tetris en línea que deje crear un leaderboard propio fácil de compartir.</p>
+            </div>
+          </div>
+          <div class="card" style="display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; margin-top:auto;">
+            <i class="fa-solid fa-signature" style="font-size:22pt; color:var(--I);"></i>
+            <p><strong>Por qué “YourTetris”:</strong> el atractivo principal es crear <em>tu</em> marcador y compartirlo. El nombre dice exactamente lo que hace la app.</p>
+          </div>
+        </div>
+        <aside class="notes">Origen: Mario ya tenía un Tetris básico de otra materia y lo tomamos como punto de partida. El nombre resume la propuesta: crear “tu Tetris”.</aside>
+      </section>
+
+      <!-- ===================== A2. OBJETIVOS ===================== -->
+      <section id="objetivos" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Objetivos medibles</p>
+        <h2>Cinco objetivos que se pueden <span class="hl">medir</span></h2>
+        <div class="content" style="justify-content:center; gap:30px;">
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:16px;">
+            <div class="card stat" style="--sec:var(--I)"><p class="big">&lt; 5 s</p><p>Para que un invitado empiece a jugar, sin registrarse.</p></div>
+            <div class="card stat" style="--sec:var(--S)"><p class="big">≤ 3</p><p>Clics para crear un marcador y obtener su enlace.</p></div>
+            <div class="card stat" style="--sec:var(--Z)"><p class="big">100 %</p><p>De puntajes alterados rechazados en las pruebas de manipulación.</p></div>
+            <div class="card stat" style="--sec:var(--J)"><p class="big">&lt; 300 ms</p><p>De respuesta de <code>GET /scores</code> con 50 usuarios concurrentes.</p></div>
+            <div class="card stat" style="--sec:var(--L)"><p class="big">Offline</p><p>El juego sigue siendo jugable si se pierde la conexión.</p></div>
+          </div>
+          <div class="card bar" style="--sec:var(--I)">
+            <p class="tag">Impacto esperado</p>
+            <p class="text-lg" style="font-size:17pt;">Competencia <strong>justa y confiable</strong> entre amigos, <strong>sin fricción</strong> para el jugador casual.</p>
+          </div>
+        </div>
+        <aside class="notes">Cada objetivo está ligado a un problema: acceso inmediato (fricción), marcador en 3 clics (marcador personal), 100 % de rechazo (credibilidad).</aside>
+      </section>
+
+      <!-- ===================== A3. PÚBLICO ===================== -->
+      <section id="publico" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Público objetivo</p>
+        <h2>Dos buyer personas, dos formas de jugar</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:24px;">
+            <div class="card persona" style="--c:var(--O)">
+              <div class="avatar"><i class="fa-solid fa-mug-hot"></i></div>
+              <div>
+                <p class="role">Jugadora casual · invitada</p>
+                <h3>Sofía Martínez</h3>
+                <p>Busca entretenimiento rápido en sus ratos libres, sin cuentas ni compromisos. Usa el nivel 1 del backlog: el juego funcional.</p>
+              </div>
+            </div>
+            <div class="card persona" style="--c:var(--J)">
+              <div class="avatar"><i class="fa-solid fa-trophy"></i></div>
+              <div>
+                <p class="role">Jugador competitivo · registrado</p>
+                <h3>Diego Pacheco</h3>
+                <p>Le motiva superar récords y medirse con otros. Usa los niveles 2 a 4: usuarios, marcadores, seguridad y anti-cheat.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card bar" style="--sec:var(--I); display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:center;">
+            <div style="display:flex; gap:14px; font-size:24pt; color:var(--muted);">
+              <i class="fa-brands fa-instagram"></i><i class="fa-brands fa-whatsapp"></i><i class="fa-brands fa-discord"></i>
+            </div>
+            <p><strong>Por qué ellos:</strong> un juego arcade se difunde por historias y mensajes. Diego comparte el enlace en Instagram, WhatsApp o Discord, y Sofía lo abre y juega sin registrarse.</p>
+          </div>
+        </div>
+        <aside class="notes">Las dos personas se complementan: una crea el marcador y la difunde; la otra es el público masivo que llega por el enlace.</aside>
+      </section>
+
+      <!-- ===================== A4. MERCADO ===================== -->
+      <section id="mercado" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Análisis de mercado y originalidad</p>
+        <h2>Qué hacen otros y qué hacemos <span class="hl">distinto</span></h2>
+        <div class="content" style="margin-top:18px;">
+          <table class="tbl compact">
+            <thead><tr><th style="width:17%">Aplicación</th><th style="width:40%">Qué ofrece</th><th>Qué le falta para nuestro caso</th></tr></thead>
+            <tbody>
+              <tr><td>Tetris.com</td><td class="wrap">Versión oficial y estándar del juego</td><td class="wrap">Solo juego local; el récord vive en el navegador y se pierde al borrar cookies</td></tr>
+              <tr><td>TETR.IO</td><td class="wrap">Tetris competitivo completo, muchas modalidades</td><td class="wrap">Pide cuenta para empezar; sin marcadores para competir con amigos</td></tr>
+              <tr><td>Jstris</td><td class="wrap">Competitivo, ligero y rápido</td><td class="wrap">Sin “marcador” entre amigos; barrera de entrada muy alta</td></tr>
+              <tr><td>Tetris 99</td><td class="wrap">Battle Royale en Nintendo Switch</td><td class="wrap">Requiere consola y suscripción de pago</td></tr>
+              <tr class="ours"><td>YourTetris</td><td class="wrap"><strong>Marcadores privados por enlace</strong> + jugar <strong>sin cuenta</strong></td><td class="wrap"><strong>Anti-cheat en el servidor:</strong> el puntaje guardado es el que calcula el servidor, no el cliente</td></tr>
+            </tbody>
+          </table>
+          <div class="card" style="display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center; margin-top:auto;">
+            <i class="fa-solid fa-lightbulb" style="font-size:22pt; color:var(--O);"></i>
+            <p><strong>Originalidad:</strong> ninguna alternativa combina las tres cosas: acceso inmediato, competencia privada entre amigos y puntajes verificados.</p>
+          </div>
+        </div>
+        <aside class="notes">No competimos contra el Tetris profesional: ocupamos el hueco de la competencia casual entre amigos con puntajes confiables.</aside>
+      </section>
+
+      <!-- ===================== A5. METODOLOGÍA ===================== -->
+      <section id="metodologia" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Metodología de desarrollo</p>
+        <h2>Scrum: entrega <span class="hl">incremental</span> por niveles</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:30px; flex:1;">
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="mod">
+                <div class="row" style="--c:var(--I)"><p>Nivel 1 · MVP</p><p>Juego funcional (Sprint 1: 21 sep – 12 oct)</p></div>
+                <div class="row" style="--c:var(--S)"><p>Nivel 2 · Usuarios</p><p>Base de datos, API, cuentas y marcadores</p></div>
+                <div class="row" style="--c:var(--T)"><p>Nivel 3 · Seguridad</p><p>Diseño detallado y pruebas de seguridad</p></div>
+                <div class="row" style="--c:var(--Z)"><p>Nivel 4 · Anti-cheat</p><p>Validación de partidas en el servidor</p></div>
+              </div>
+              <p class="text-muted text-sm" style="margin-top:6px;">Backlog en Jira con épicas por color; el alcance de cada sprint se ajusta a la velocidad del equipo.</p>
+            </div>
+            <div class="block-bad">
+              <p class="tag">Por qué no Cascada</p>
+              <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:10px;">
+                <li style="font-size:14pt;">La jugabilidad <strong>solo se valida jugando</strong>; al cierre del Sprint 1 ya ajustábamos el juego.</li>
+                <li style="font-size:14pt;">Cambiar de base de datos habría obligado a <strong>volver a requisitos</strong>.</li>
+                <li style="font-size:14pt;">Un error del anti-cheat se habría descubierto <strong>hasta la integración</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Mencionar los roles de Scrum del equipo (Product Owner, Scrum Master, desarrollo). El cambio de MongoDB a PostgreSQL es un ejemplo real de por qué nos convenía un método ágil.</aside>
+      </section>
+
+      <!-- ===================== A6. REQUISITOS ===================== -->
+      <section id="requisitos" class="sec-a">
+        <p class="kicker"><span class="tm" data-s="I"></span><b>A</b> — Requisitos</p>
+        <h2>Requisitos funcionales y no funcionales</h2>
+        <div class="content" style="margin-top:20px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:34px;">
+            <div class="card req" style="--sec:var(--I)">
+              <p class="tag">Funcionales</p>
+              <p><b>RF1</b>Jugar Tetris sin cuenta (7 piezas, caída, rotación, líneas, game over)</p>
+              <p><b>RF2</b>Calcular y mostrar el puntaje por líneas limpiadas</p>
+              <p><b>RF3</b>Registro e inicio de sesión del host</p>
+              <p><b>RF4</b>Crear marcadores y generar su enlace</p>
+              <p><b>RF5</b>Jugar desde un enlace como invitado, con nombre visible</p>
+              <p><b>RF6</b>Guardar el puntaje solo si el anti-cheat lo valida</p>
+              <p><b>RF7</b>Consultar el leaderboard (<code>GET /scores?id=</code>)</p>
+              <p><b>RF8</b>Re-simular cada partida en el servidor vía WebSocket</p>
+              <p><b>RF9</b>Preferencias (música, efectos, volumen, cuadrícula)</p>
+              <p><b>RF10</b>Pieza fantasma activable</p>
+            </div>
+            <div class="card req" style="--sec:var(--T)">
+              <p class="tag">No funcionales</p>
+              <p><b>RNF1</b><strong>Rendimiento:</strong> animación con requestAnimationFrame; API &lt; 300 ms con 50 usuarios</p>
+              <p><b>RNF2</b><strong>Offline:</strong> jugable sin conexión (sin registrar puntaje)</p>
+              <p><b>RNF3</b><strong>Seguridad:</strong> bcrypt, JWT, HTTPS/WSS, validación de entradas</p>
+              <p><b>RNF4</b><strong>Integridad:</strong> el veredicto nunca viene del cliente</p>
+              <p><b>RNF5</b><strong>Mantenibilidad:</strong> lógica compartida (DRY) y anti-cheat extensible (O/C)</p>
+              <p><b>RNF6</b><strong>Usabilidad:</strong> navegadores modernos; se juega sin instrucciones</p>
+              <p><b>RNF7</b><strong>Escalabilidad:</strong> una instancia con escalamiento vertical</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Los RF salen directo de las historias del backlog; los RNF justifican las decisiones técnicas que verán en el bloque B.</aside>
+      </section>
+
+      <!-- ===================== B1. HISTORIAS ===================== -->
+      <section id="historias" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Historias de usuario priorizadas</p>
+        <h2>Historias de usuario con prioridad <span class="hl">MoSCoW</span></h2>
+        <div class="content" style="margin-top:16px;">
+          <table class="tbl compact">
+            <thead><tr><th style="width:9%">Prioridad</th><th>Historia</th><th style="width:16%">Jira</th></tr></thead>
+            <tbody>
+              <tr><td><span class="prio must">MUST</span></td><td class="wrap">Como <strong>invitado</strong>, quiero jugar sin registrarme para entretenerme al instante.</td><td class="mono text-muted">CEO-6 … CEO-14</td></tr>
+              <tr><td><span class="prio must">MUST</span></td><td class="wrap">Como <strong>host</strong>, quiero registrarme e iniciar sesión para administrar mis marcadores.</td><td class="mono text-muted">CEO-21 · 22</td></tr>
+              <tr><td><span class="prio must">MUST</span></td><td class="wrap">Como <strong>host</strong>, quiero crear un marcador y copiar su enlace para retar a mis amigos.</td><td class="mono text-muted">CEO-24</td></tr>
+              <tr><td><span class="prio must">MUST</span></td><td class="wrap">Como <strong>invitado con enlace</strong>, quiero guardar mi puntaje con un nombre para aparecer en el marcador.</td><td class="mono text-muted">CEO-26</td></tr>
+              <tr><td><span class="prio must">MUST</span></td><td class="wrap">Como <strong>jugador competitivo</strong>, quiero que cada partida se valide en el servidor para confiar en el ranking.</td><td class="mono text-muted">CEO-33 … 37</td></tr>
+              <tr><td><span class="prio should">SHOULD</span></td><td class="wrap">Como <strong>jugador</strong>, quiero ver el marcador en vivo mientras juego para saber a quién voy superando.</td><td class="mono text-muted">CEO-27</td></tr>
+              <tr><td><span class="prio should">SHOULD</span></td><td class="wrap">Como <strong>jugador</strong>, quiero pieza fantasma, reserva y siguientes piezas para planear mis jugadas.</td><td class="mono text-muted">CEO-15 · 16 · 18</td></tr>
+              <tr><td><span class="prio could">COULD</span></td><td class="wrap">Como <strong>jugador</strong>, quiero ajustar música, efectos y volumen a mi gusto.</td><td class="mono text-muted">RF9</td></tr>
+              <tr><td><span class="prio wont">WON'T</span></td><td class="wrap">Como <strong>jugador experto</strong>, quiero rotación SRS y T-spins (fuera de alcance por YAGNI).</td><td class="mono text-muted">CEO-19 · 20</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="notes">Las MUST forman el producto mínimo con valor: jugar, crear marcador, guardar puntajes validados. Las WON'T son la evolución a largo plazo.</aside>
+      </section>
+
+      <!-- ===================== B2. ARQUITECTURA ===================== -->
+      <section id="arquitectura" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Arquitectura</p>
+        <h2>Cliente-servidor con un <span class="hl">monolito por capas</span></h2>
+        <div class="content" style="margin-top:20px;">
+          <div class="layers">
+            <div class="layer" style="--c:var(--I)">
+              <p class="name">Presentación<span>NAVEGADOR</span></p>
+              <p>Front-end en JS vanilla</p>
+              <p class="text-muted">Dibuja el juego y ejecuta la lógica importada del servidor.</p>
+            </div>
+            <div class="layer" style="--c:var(--T)">
+              <p class="name">Interfaz<span>ROUTES · CONTROLLERS</span></p>
+              <p>HTTP <code>/auth</code> <code>/scoreboards</code> <code>/scores</code> + WebSocket <code>/ws</code></p>
+              <p class="text-muted">Reciben y validan; sin reglas de negocio.</p>
+            </div>
+            <div class="layer" style="--c:var(--J)">
+              <p class="name">Lógica<span>SERVICES · GAME-LOGIC</span></p>
+              <p>Anti-cheat, registro de puntajes, lógica del juego</p>
+              <p class="text-muted">Reglas del juego y validación de partidas.</p>
+            </div>
+            <div class="layer" style="--c:var(--S)">
+              <p class="name">Datos<span>REPOSITORIES · POSTGRES</span></p>
+              <p>Usuarios, marcadores y puntajes</p>
+              <p class="text-muted">Única capa que habla con la base de datos.</p>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:18px;">
+            <div class="card bar" style="--sec:var(--J)"><p><strong>Por qué monolito (KISS):</strong> una sola instancia conoce todas las partidas activas; sin sincronizar servicios. Ideal para un equipo de tres.</p></div>
+            <div class="card bar" style="--sec:var(--O)"><p><strong>Limitación aceptada (YAGNI):</strong> escala solo verticalmente; si crece, el anti-cheat se puede extraer como servicio.</p></div>
+          </div>
+        </div>
+        <aside class="notes">Aplicamos SOLID: S en el registro de puntajes, O en los criterios del anti-cheat, D en los repositorios que reciben los controladores.</aside>
+      </section>
+
+      <!-- ===================== B3. LENGUAJES Y BD ===================== -->
+      <section id="lenguajes-bd" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Lenguajes y base de datos</p>
+        <h2>Un solo lenguaje y una base <span class="hl">relacional</span></h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:30px; flex:1;">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card">
+                <p class="tag"><i class="fa-brands fa-js"></i> Front-end</p>
+                <p><strong>JavaScript vanilla</strong>, HTML y CSS: nativo del navegador, sin el peso de un framework.</p>
+              </div>
+              <div class="card">
+                <p class="tag"><i class="fa-brands fa-node-js"></i> Backend</p>
+                <p><strong>Node.js + Express 5</strong>, <code>ws</code>, <code>bcrypt</code> y JWT.</p>
+              </div>
+              <div class="card bar" style="--sec:var(--O)">
+                <p><strong>DRY:</strong> la carpeta <code>game-logic/</code> se escribe una vez como módulos ES y la usan tanto el navegador como el anti-cheat.</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card bar" style="--sec:var(--S)">
+                <p class="tag"><i class="fa-solid fa-database"></i> PostgreSQL 17 · SQL</p>
+                <p>Los datos son relacionales por naturaleza: <strong>usuario → marcadores → puntajes</strong>. Llaves foráneas, restricciones <code>CHECK</code> e índice para el leaderboard.</p>
+              </div>
+              <table class="tbl compact">
+                <thead><tr><th>Tabla</th><th>Campos clave</th></tr></thead>
+                <tbody>
+                  <tr><td>usuarios</td><td class="wrap">username único, password_hash</td></tr>
+                  <tr><td>scoreboards</td><td class="wrap">id UUID, nombre, id_user → usuarios</td></tr>
+                  <tr><td>puntajes</td><td class="wrap">nombre, puntaje ≥ 0, id_scoreboard → scoreboards</td></tr>
+                </tbody>
+              </table>
+              <div class="card">
+                <p><strong>Conexiones:</strong> un <code>Pool</code> de <code>pg</code> reutiliza conexiones; consultas parametrizadas en repositorios. <strong>Almacenamiento:</strong> volumen de Docker <code>pgdata</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Empezamos planeando MongoDB y cambiamos a PostgreSQL porque nuestros datos son relacionales. Gracias a la inversión de dependencias, los controladores reciben el repositorio por parámetro y se pueden probar con repositorios falsos.</aside>
+      </section>
+
+      <!-- ===================== B4. ANTI-CHEAT ===================== -->
+      <section id="anticheat" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Anti-cheat</p>
+        <h2>El servidor <span class="hl">vuelve a jugar</span> tu partida</h2>
+        <div class="content" style="gap:34px; justify-content:center;">
+          <div class="flow" style="grid-template-columns:repeat(4,1fr);">
+            <div class="step"><div class="dot" style="--c:var(--I)">1</div><h3>Semilla</h3><p>El servidor genera la semilla (mulberry32): ambos lados sacan las mismas piezas.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--T)">2</div><h3>Re-simulación</h3><p>Cada pieza llega por WebSocket y el servidor la reproduce con <code>game-logic/</code>.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--O)">3</div><h3>Chequeos</h3><p>Ocho funciones puras revisan cada mensaje; las discrepancias se juzgan al final.</p></div>
+            <div class="step"><div class="dot" style="--c:var(--S)">4</div><h3>Veredicto</h3><p>Pasa dentro del servidor al registro: se guarda el <strong>puntaje del servidor</strong>.</p></div>
+          </div>
+          <div class="chips">
+            <div class="chip" style="--c:var(--I)"><p class="fn">secuencia</p><p>Mensajes en orden</p></div>
+            <div class="chip" style="--c:var(--I)"><p class="fn">movimientoPosible</p><p>La pieza cabe ahí</p></div>
+            <div class="chip" style="--c:var(--T)"><p class="fn">piezaNuevaCorrecta</p><p>La que dicta la semilla</p></div>
+            <div class="chip" style="--c:var(--T)"><p class="fn">relojDelCliente</p><p>Tiempos coherentes</p></div>
+            <div class="chip" style="--c:var(--O)"><p class="fn">gravedadNoMasRapida</p><p>Caída según el nivel</p></div>
+            <div class="chip" style="--c:var(--O)"><p class="fn">piezaNoSeQuedaQuieta</p><p>Sin congelar la pieza</p></div>
+            <div class="chip" style="--c:var(--S)"><p class="fn">juegoTerminado</p><p>El game over es real</p></div>
+            <div class="chip" style="--c:var(--S)"><p class="fn">puntajeCoincide</p><p>Mismo puntaje que el servidor</p></div>
+          </div>
+          <p class="text-muted text-sm"><i class="fa-solid fa-heart-pulse"></i> Health check cada 1 s: más de 5 s sin mensajes invalida la partida. Agregar un criterio = agregar una función al arreglo <code>chequeos</code> (Open/Closed).</p>
+        </div>
+        <aside class="notes">Es la pieza más original del proyecto. El cliente nunca manda un veredicto ni un puntaje que se guarde: solo manda lo que hizo, y el servidor decide.</aside>
+      </section>
+
+      <!-- ===================== B5. DIAGRAMAS (pila vertical) ===================== -->
+      <section>
+        <section id="uml-componentes" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 1/7</p>
+          <h2>Componentes <span class="down-hint" style="font-size:11pt;">↓ SIGUEN 6 DIAGRAMAS</span></h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-componentes"></div>
+          </div>
+          <aside class="notes">Ningún componente concentra funciones de otro: el anti-cheat solo valida y el registro solo guarda. La lógica del juego y el puntaje aparecen una vez y los usan el front-end y el anti-cheat. Navegar hacia abajo para los demás diagramas.</aside>
+        </section>
+        <section id="uml-casos" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 2/7</p>
+          <h2>Casos de uso</h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-casos"></div>
+          </div>
+          <aside class="notes">El host hereda todo lo que hace el invitado y además administra marcadores. Guardar un puntaje siempre incluye validar la partida.</aside>
+        </section>
+        <section id="uml-clases" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 3/7</p>
+          <h2>Clases</h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-clases"></div>
+          </div>
+          <aside class="notes">Los tableros heredan de Grid; todas las piezas comparten la estructura de Tetromino (Liskov). Las entidades de datos reflejan las tablas de PostgreSQL.</aside>
+        </section>
+        <section id="uml-estados" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 4/7</p>
+          <h2>Estados de una partida en el anti-cheat</h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-estados"></div>
+          </div>
+        </section>
+        <section id="uml-secuencia" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 5/7</p>
+          <h2>Secuencia: jugar y guardar un puntaje</h2>
+          <div class="content" style="margin-top:10px;">
+            <div class="diagram-box" data-diagram="d-secuencia"></div>
+          </div>
+        </section>
+        <section id="uml-despliegue" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 6/7</p>
+          <h2>Despliegue</h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-despliegue"></div>
+          </div>
+        </section>
+        <section id="uml-paquetes" class="sec-b">
+          <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Diagramas UML · 7/7</p>
+          <h2>Paquetes</h2>
+          <div class="content" style="margin-top:14px;">
+            <div class="diagram-box" data-diagram="d-paquetes"></div>
+          </div>
+          <aside class="notes">Las dependencias van en un solo sentido: rutas → controladores → servicios → repositorios → BD. game-logic/ es el único paquete que comparten cliente y servidor.</aside>
+        </section>
+      </section>
+
+      <!-- ===================== B6. DESPLIEGUE ===================== -->
+      <section id="despliegue" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Entorno de despliegue</p>
+        <h2>Hoy en un home-lab, mañana en <span class="hl">la nube</span></h2>
+        <div class="content" style="justify-content:center;">
+          <div class="vs">
+            <div class="card bar" style="--sec:var(--S); padding:22px 24px;">
+              <p class="tag">Demo actual · funcionando</p>
+              <h3 style="font-size:19pt;">Home-lab de un integrante</h3>
+              <ul style="margin:10px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+                <li style="font-size:14pt;"><strong>Docker Compose:</strong> contenedor de la app + PostgreSQL</li>
+                <li style="font-size:14pt;"><strong>Cloudflare Tunnel:</strong> HTTPS y WSS sin abrir puertos</li>
+                <li style="font-size:14pt;">Postgres no se expone a internet</li>
+                <li style="font-size:14pt;"><code>tetris.mariozaldivar.com</code></li>
+              </ul>
+            </div>
+            <div class="arrow"><i class="fa-solid fa-arrow-right"></i></div>
+            <div class="card bar" style="--sec:var(--J); padding:22px 24px;">
+              <p class="tag">Producción propuesta</p>
+              <h3 style="font-size:19pt;">AWS EC2</h3>
+              <ul style="margin:10px 0 0; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+                <li style="font-size:14pt;">Una instancia que <strong>escala verticalmente</strong>, coherente con el monolito</li>
+                <li style="font-size:14pt;">Los mismos contenedores: lo que corre en el home-lab corre en EC2</li>
+                <li style="font-size:14pt;">Si el tráfico crece mucho: migrar a contenedores con <strong>Kubernetes</strong></li>
+              </ul>
+            </div>
+          </div>
+          <p class="text-muted text-sm" style="margin-top:8px;">Docker hace que el entorno local, la demo y la producción sean el mismo: un solo <code>docker compose up</code>.</p>
+        </div>
+        <aside class="notes">La demo que van a ver corre en este despliegue real.</aside>
+      </section>
+
+      <!-- ===================== B7. DEMO ===================== -->
+      <section id="demo" class="sec-b">
+        <p class="kicker"><span class="tm" data-s="J"></span><b>B</b> — Demo del backend</p>
+        <h2>Demo: el backend <span class="hl">en funcionamiento</span></h2>
+        <div class="content" style="justify-content:center; gap:26px;">
+          <div class="steps">
+            <div class="s" style="--c:var(--I)"><div class="n">1</div><div><h3>Registro e inicio de sesión</h3><p><code>POST /auth/register</code> y <code>/auth/login</code> → recibimos el JWT.</p></div></div>
+            <div class="s" style="--c:var(--T)"><div class="n">2</div><div><h3>Crear un marcador</h3><p><code>POST /scoreboards</code> con el token → UUID y enlace para compartir.</p></div></div>
+            <div class="s" style="--c:var(--O)"><div class="n">3</div><div><h3>Jugar desde el enlace</h3><p>En los logs del servidor se ve cada pieza validada en vivo por <code>/ws</code>.</p></div></div>
+            <div class="s" style="--c:var(--S)"><div class="n">4</div><div><h3>Consultar el leaderboard</h3><p><code>GET /scores?id=…</code> devuelve el puntaje guardado.</p></div></div>
+            <div class="s" style="--c:var(--Z)"><div class="n">5</div><div><h3>Intentar hacer trampa</h3><p>Enviar un puntaje inventado o una pieza imposible → veredicto <strong>inválido</strong>.</p></div></div>
+            <div class="s" style="--c:var(--J)"><div class="n">6</div><div><h3>Sin atajos</h3><p><code>POST /scores</code> está deshabilitado: solo guarda el anti-cheat.</p></div></div>
+          </div>
+          <div class="card" style="display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:center;">
+            <i class="fa-solid fa-play" style="font-size:20pt; color:var(--J);"></i>
+            <p><strong>Cambiamos a la demo en vivo</strong> (Postman + navegador + logs del servidor).</p>
+          </div>
+        </div>
+        <aside class="notes">Aquí se graba la demo. Mostrar Postman, el juego en el navegador y la terminal con los logs [ws …] del anti-cheat.</aside>
+      </section>
+
+      <!-- ===================== C1. UX/UI ===================== -->
+      <section id="uxui" class="sec-c">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Experiencia de usuario y diseño visual</p>
+        <h2>En un videojuego, <span class="hl">la UX es el producto</span></h2>
+        <div class="content" style="margin-top:16px; gap:16px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:22px;">
+            <img class="shot" src="img/ui-inicio.png" alt="Pantalla de inicio">
+            <img class="shot" src="img/ui-partida.png" alt="Pantalla de juego">
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+            <div class="card bar"><p><strong>Cero retraso:</strong> la partida corre en el navegador; el servidor nunca frena una pieza.</p></div>
+            <div class="card bar"><p><strong>Un solo botón:</strong> “Jugar” al centro; lo demás son íconos en las esquinas.</p></div>
+            <div class="card bar"><p><strong>Estética retro:</strong> azul marino, título pixelado y un color fijo por pieza.</p></div>
+          </div>
+          <p class="text-muted text-sm">Disposición tradicional (reserva a la izquierda, siguientes a la derecha), marcador en vivo, pausa al abrir ajustes, música, efectos y pieza fantasma configurables.</p>
+        </div>
+        <aside class="notes">Para Sofía: entrar y jugar. Para Diego: el mejor puntaje y el marcador en vivo siempre visibles.</aside>
+      </section>
+
+      <!-- ===================== C2. PRUEBAS ===================== -->
+      <section id="pruebas" class="sec-c">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Estrategia de pruebas</p>
+        <h2>Qué probamos, cómo y con qué</h2>
+        <div class="content" style="margin-top:18px;">
+          <table class="tbl compact">
+            <thead><tr><th style="width:15%">Tipo</th><th style="width:47%">Qué se prueba</th><th>Herramientas</th></tr></thead>
+            <tbody>
+              <tr><td>Unitarias</td><td class="wrap">Lógica del juego, los 8 chequeos (funciones puras) y el registro de puntajes con repositorios falsos</td><td class="wrap">Scripts de Node (<code>node:test</code>, <code>assert</code>)</td></tr>
+              <tr><td>Integración</td><td class="wrap">Endpoints REST contra un PostgreSQL desechable: registro, login, marcadores, <code>GET /scores</code></td><td class="wrap">Postman · scripts de Node</td></tr>
+              <tr><td>Anti-cheat</td><td class="wrap">Partidas legítimas vs. manipuladas: puntaje inventado, pieza imposible, reloj adelantado, sin health check</td><td class="wrap">Cliente WebSocket en Node</td></tr>
+              <tr><td>Aceptación</td><td class="wrap">Flujo completo de las personas: invitado juega; host crea marcador y comparte; se guarda el puntaje</td><td class="wrap">Chrome headless (CDP) · pruebas manuales</td></tr>
+              <tr><td>Seguridad</td><td class="wrap">Pen-testing de endpoints: inyección SQL, JWT sin firma, marcador ajeno, fuerza bruta</td><td class="wrap">Postman · <span class="mono">CEO-29</span></td></tr>
+            </tbody>
+          </table>
+          <div class="card bar" style="--sec:var(--S); margin-top:auto;">
+            <p><strong>Lo que lo hace posible:</strong> la inversión de dependencias permite probar controladores y servicios sin base de datos, y la lógica determinista permite repetir una partida exacta.</p>
+          </div>
+        </div>
+        <aside class="notes">El objetivo de “100 % de puntajes alterados rechazados” se mide con las pruebas del anti-cheat.</aside>
+      </section>
+
+      <!-- ===================== C3. VERSIONES Y TABLERO ===================== -->
+      <section id="tablero" class="sec-c">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Control de versiones y tablero de tareas</p>
+        <h2>Git + GitHub y un tablero en <span class="hl">Jira</span></h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:0.8fr 2fr; gap:26px; flex:1;">
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card">
+                <p class="tag"><i class="fa-brands fa-git-alt"></i> Git</p>
+                <p>Estándar de la industria; ramas por funcionalidad (p. ej. <code>frontend-api</code>) que se integran a <code>main</code>.</p>
+              </div>
+              <div class="card">
+                <p class="tag"><i class="fa-brands fa-github"></i> GitHub</p>
+                <p>Repositorio remoto del equipo; abre la puerta a GitHub Actions (CI/CD) y GitHub Pages.</p>
+              </div>
+              <div class="card bar" style="--sec:var(--S)">
+                <p>Secretos fuera del repositorio: <code>.env</code> en <code>.gitignore</code>.</p>
+              </div>
+            </div>
+            <div class="board">
+              <div class="col">
+                <h3>To Do · Por hacer</h3>
+                <div class="issue" style="--c:var(--I)"><p><b>CEO-19</b>Sistema de rotación SRS</p></div>
+                <div class="issue" style="--c:var(--I)"><p><b>CEO-20</b>T-spin</p></div>
+                <div class="issue" style="--c:var(--J)"><p><b>CEO-29</b>Pen-testing de los endpoints</p></div>
+              </div>
+              <div class="col">
+                <h3>In Progress · En curso</h3>
+                <div class="issue" style="--c:var(--Z)"><p><b>CEO-33</b>Lógica determinista (bolsa con semilla)</p></div>
+                <div class="issue" style="--c:var(--Z)"><p><b>CEO-36</b>Criterios anti-cheat extensibles</p></div>
+              </div>
+              <div class="col">
+                <h3>Done · Listo (22)</h3>
+                <div class="issue" style="--c:var(--I)"><p><b>CEO-6 … 18</b>Juego completo: tablero, piezas, caída, controles, líneas, score, fantasma, reserva, cola</p></div>
+                <div class="issue" style="--c:var(--J)"><p><b>CEO-21 · 22 · 24</b>BD, API, login y marcadores</p></div>
+                <div class="issue" style="--c:var(--S)"><p><b>CEO-26 · 27</b>Registro de puntajes y leaderboard</p></div>
+                <div class="issue" style="--c:var(--T)"><p><b>CEO-28</b>Diseño detallado del front-end</p></div>
+                <div class="issue" style="--c:var(--Z)"><p><b>CEO-34 · 35 · 37</b>WebSocket, re-simulación y guardado validado</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Mostrar el tablero real de Jira en el video. Los colores son las épicas: Jugabilidad, Sistema de usuarios, Sistema de scores, Diseño y Anticheat.</aside>
+      </section>
+
+      <!-- ===================== C4. SEGURIDAD ===================== -->
+      <section id="seguridad" class="sec-c roomy">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Seguridad</p>
+        <h2>Riesgos y cómo los <span class="hl">mitigamos</span></h2>
+        <div class="content" style="margin-top:16px;">
+          <table class="tbl compact">
+            <thead><tr><th style="width:26%">Riesgo</th><th>Mitigación implementada</th></tr></thead>
+            <tbody>
+              <tr><td>Puntajes falsos</td><td class="wrap">Anti-cheat en el servidor; <code>POST /scores</code> deshabilitado; se guarda el puntaje del servidor</td></tr>
+              <tr><td>Robo de contraseñas</td><td class="wrap">Solo se guarda el hash de <strong>bcrypt</strong> (costo 12), nunca texto plano</td></tr>
+              <tr><td>Sesiones falsificadas</td><td class="wrap"><strong>JWT HS256</strong> con secreto en variables de entorno, expira en 1 h; se rechazan tokens sin firma</td></tr>
+              <tr><td>Inyección SQL</td><td class="wrap">Todas las consultas son <strong>parametrizadas</strong></td></tr>
+              <tr><td>Filtrar información</td><td class="wrap">Login responde igual si falla usuario o contraseña; errores internos con mensaje genérico</td></tr>
+              <tr><td>Marcadores ajenos</td><td class="wrap">Id <strong>UUID</strong> no adivinable; el dueño sale del token, no del cuerpo de la petición</td></tr>
+              <tr><td>Datos en tránsito</td><td class="wrap"><strong>HTTPS / WSS</strong> por Cloudflare; PostgreSQL no se expone a internet</td></tr>
+              <tr><td class="wip">Fuerza bruta</td><td class="wrap text-muted">Pendiente: límite de intentos en login y registro (CEO-29)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="notes">Principio general: el backend no confía en nada que venga del cliente.</aside>
+      </section>
+
+      <!-- ===================== C5. IMPACTO ===================== -->
+      <section id="impacto" class="sec-c">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Impacto ético, social y ambiental</p>
+        <h2>Competir sano, pedir poco, consumir poco</h2>
+        <div class="content" style="justify-content:center;">
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:22px;">
+            <div class="card stat" style="--sec:var(--S)">
+              <i class="fa-solid fa-people-group" style="font-size:26pt; color:var(--S);"></i>
+              <h3>Social</h3>
+              <p>Un marcador compartido en un grupo de amigos invita a retarse, sin pagar ni tener un nivel alto.</p>
+            </div>
+            <div class="card stat" style="--sec:var(--J)">
+              <i class="fa-solid fa-scale-balanced" style="font-size:26pt; color:var(--J);"></i>
+              <h3>Ético</h3>
+              <p>Para jugar solo se pide un nombre. Evitamos rachas y notificaciones para no fomentar un uso excesivo.</p>
+            </div>
+            <div class="card stat" style="--sec:var(--O)">
+              <i class="fa-solid fa-leaf" style="font-size:26pt; color:var(--O);"></i>
+              <h3>Ambiental</h3>
+              <p>La partida corre en el navegador; el servidor atiende mensajes breves y basta una instancia pequeña.</p>
+            </div>
+          </div>
+          <div class="block-bad">
+            <p class="tag">Riesgos que reconocemos</p>
+            <p style="font-size:14pt;">La presión del leaderboard y los nombres ofensivos en marcadores públicos: por eso proponemos moderación para el dueño del marcador.</p>
+          </div>
+        </div>
+        <aside class="notes">Pedir solo lo indispensable es una postura ética, no solo técnica.</aside>
+      </section>
+
+      <!-- ===================== C6. EVOLUCIÓN ===================== -->
+      <section id="evolucion" class="sec-c">
+        <p class="kicker"><span class="tm" data-s="S"></span><b>C</b> — Evolución a largo plazo</p>
+        <h2>Lo que sigue, y por qué importa</h2>
+        <div class="content" style="justify-content:center;">
+          <div class="mod">
+            <div class="row" style="--c:var(--S)"><p>Moderación de marcadores</p><p>Ocultar nombres ofensivos o reiniciar por temporadas; moderar, nunca editar puntajes.</p></div>
+            <div class="row" style="--c:var(--I)"><p>Soporte móvil</p><p>Controles táctiles: los enlaces llegan por WhatsApp e Instagram y se abren en el celular.</p></div>
+            <div class="row" style="--c:var(--T)"><p>SRS y T-spins</p><p>Reglas modernas que valoran los jugadores competitivos (CEO-19, CEO-20).</p></div>
+            <div class="row" style="--c:var(--J)"><p>Escalamiento horizontal</p><p>Extraer el anti-cheat como servicio y replicarlo si un marcador se vuelve viral.</p></div>
+            <div class="row" style="--c:var(--O)"><p>Perfil en la cuenta</p><p>Sincronizar perfil y ajustes para no perderlos al cambiar de dispositivo.</p></div>
+          </div>
+        </div>
+        <aside class="notes">Todo esto quedó fuera por YAGNI, pero la arquitectura por módulos permite agregarlo sin reescribir.</aside>
+      </section>
+
+      <!-- ===================== CONCLUSIONES ===================== -->
+      <section id="conclusiones" class="sec-end">
+        <p class="kicker"><span class="tm" data-s="O"></span><b>Cierre</b> — Conclusiones</p>
+        <h2>Lo que logramos y lo que aprendimos</h2>
+        <div class="content">
+          <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:34px; flex:1;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <p class="tag mono text-muted" style="font-size:10pt; letter-spacing:.06em;">OBJETIVOS</p>
+              <div class="goal"><i class="fa-solid fa-circle-check ok"></i><p>El invitado juega con un solo botón, sin cuenta</p></div>
+              <div class="goal"><i class="fa-solid fa-circle-check ok"></i><p>Marcadores con enlace para compartir</p></div>
+              <div class="goal"><i class="fa-solid fa-circle-check ok"></i><p>Anti-cheat que re-simula y guarda el puntaje del servidor</p></div>
+              <div class="goal"><i class="fa-solid fa-circle-check ok"></i><p>Juego jugable sin conexión</p></div>
+              <div class="goal"><i class="fa-solid fa-circle-half-stroke wip"></i><p>Prueba de carga de 50 usuarios y criterio de frecuencia del anti-cheat (CEO-36), en curso</p></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="card bar" style="--sec:var(--O)"><p><strong>Aprendimos</strong> que las decisiones de diseño (lógica determinista, DRY, inversión de dependencias) son las que hicieron posible el anti-cheat.</p></div>
+              <div class="card bar" style="--sec:var(--O)"><p><strong>Scrum nos salvó</strong> al cambiar de base de datos y al descubrir problemas del anti-cheat temprano.</p></div>
+              <div class="card bar" style="--sec:var(--O)"><p><strong>Mejoraríamos:</strong> una suite de pruebas automatizada dentro del repositorio y el límite de intentos en login.</p></div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">Retomar los objetivos medibles del inicio. Cada integrante puede decir una frase de lo que aprendió.</aside>
+      </section>
+
+      <section id="end" class="sec-end">
+        <span class="tm lg" id="end-line" style="grid-template-columns:repeat(10,22px); margin-bottom:28px;"></span>
+        <h1>Gracias</h1>
+        <p class="lead" style="margin-top:12px;">Pruébenlo en <strong>tetris.mariozaldivar.com</strong></p>
+        <p class="mono text-muted" style="margin-top:28px; font-size:11pt;">Cruz Ixta · Mera Dragustinovis · Zaldívar de la Cruz — Ingeniería de Software I</p>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===================== Fuentes de los diagramas (Mermaid) ===================== -->
+  <script type="text/plain" id="d-componentes">
+flowchart TB
+  FE["Front-end<br/>navegador"]
+  subgraph SRV["Servidor (monolito)"]
+    direction LR
+    GL["Lógica del juego<br/>+ cálculo del puntaje<br/>(game-logic)"]
+    AC["Sistema anti-cheat<br/>/ws"]
+    RP["Registro de puntajes"]
+    OP["Obtención de puntajes<br/>GET /scores"]
+    US["Usuarios y marcadores<br/>/auth · /scoreboards"]
+  end
+  DB[("PostgreSQL")]
+  FE -- "importa módulos ES" --> GL
+  FE -- "acciones por WebSocket" --> AC
+  FE -- "HTTP" --> OP
+  FE -- "HTTP + JWT" --> US
+  AC -- "re-simula con" --> GL
+  AC -- "veredicto" --> RP
+  RP --> DB
+  OP --> DB
+  US --> DB
+  </script>
+  <script type="text/plain" id="d-casos">
+flowchart TB
+  inv(["Invitado"])
+  subgraph S["YourTetris"]
+    UC1(["Jugar partida"])
+    UC2(["Jugar desde enlace de marcador"])
+    UC3(["Guardar puntaje con nombre"])
+    UC4(["Ver leaderboard"])
+    UC5(["Configurar preferencias"])
+    UC9(["Validar partida (anti-cheat)"])
+    UC6(["Registrarse / iniciar sesión"])
+    UC7(["Crear y renombrar marcador"])
+    UC8(["Compartir enlace"])
+  end
+  host(["Host registrado"])
+  inv --- UC1 & UC2 & UC3 & UC4 & UC5
+  UC6 & UC7 & UC8 --- host
+  UC3 -. "«include»" .-> UC9
+  UC2 -. "«extend»" .-> UC1
+  </script>
+  <script type="text/plain" id="d-clases">
+classDiagram
+  direction RL
+  class Game {
+    +BoardTetris boardTetris
+    +TetrominosBag bag
+    +int score
+    +int level
+    +moveLeft()
+    +rotate()
+    +dropBlock()
+    +placeTetromino()
+    +hold()
+  }
+  class Grid {
+    +rows
+    +cols
+    +matrix
+  }
+  class BoardTetris {
+    +clearFullRows()
+  }
+  class BoardNext
+  class BoardHold
+  class Tetromino {
+    +id
+    +rotation
+    +position
+  }
+  class TetrominosBag {
+    +nextTetromino()
+  }
+  Grid <|-- BoardTetris
+  Grid <|-- BoardNext
+  Grid <|-- BoardHold
+  Game *-- BoardTetris
+  Game *-- TetrominosBag
+  Game o-- Tetromino
+  TetrominosBag ..> Tetromino : crea
+  class Usuario {
+    +id
+    +username
+    +password_hash
+  }
+  class Scoreboard {
+    +id UUID
+    +nombre
+  }
+  class Puntaje {
+    +nombre
+    +puntaje
+    +fecha
+  }
+  Usuario "1" --> "*" Scoreboard : es dueño
+  Scoreboard "1" --> "*" Puntaje : contiene
+  </script>
+  <script type="text/plain" id="d-estados">
+stateDiagram-v2
+  direction LR
+  [*] --> Conectado : abre /ws
+  Conectado --> EnPartida : startGame / semilla
+  EnPartida --> EnPartida : pieza, health cada 1 s
+  EnPartida --> ConDiscrepancias : chequeo falla o 5 s sin health
+  ConDiscrepancias --> ConDiscrepancias : la partida sigue
+  EnPartida --> Valida : fin
+  ConDiscrepancias --> Invalida : fin
+  Valida --> Guardada : guardar nombre
+  Invalida --> [*] : se rechaza
+  Guardada --> [*]
+  </script>
+  <script type="text/plain" id="d-secuencia">
+sequenceDiagram
+  actor J as Jugador
+  participant F as Front-end
+  participant A as Anti-cheat (/ws)
+  participant R as Registro de puntajes
+  participant DB as PostgreSQL
+  J->>F: Jugar desde el enlace
+  F->>A: startGame { idScoreboard }
+  A-->>F: semilla { seed }
+  loop cada pieza y cada segundo
+    F->>A: pieza { seq, posición } / health
+    A->>A: clasificar + 8 chequeos + re-simular
+  end
+  F->>A: fin { puntaje }
+  A-->>F: veredicto { valida, puntaje del servidor }
+  J->>F: Escribe su nombre
+  F->>A: guardar { nombre }
+  A->>R: registrar(veredicto del servidor)
+  R->>DB: INSERT en puntajes (solo si es válida)
+  R-->>F: guardado { puntaje }
+  </script>
+  <script type="text/plain" id="d-despliegue">
+flowchart LR
+  subgraph C["Navegador del jugador"]
+    FE["Front-end JS<br/>+ game-logic"]
+  end
+  CF["Cloudflare<br/>HTTPS / WSS"]
+  subgraph U["Servidor del home-lab"]
+    T["cloudflared<br/>servicio del sistema"]
+    subgraph D["Docker Compose"]
+      APP["Contenedor app<br/>Node + Express + ws<br/>127.0.0.1:8000"]
+      PG[("Contenedor db<br/>PostgreSQL 17<br/>volumen pgdata")]
+    end
+  end
+  FE -- "HTTPS + WSS" --> CF
+  CF -- "túnel" --> T
+  T --> APP
+  APP -- "pg Pool" --> PG
+  </script>
+  <script type="text/plain" id="d-paquetes">
+flowchart LR
+  subgraph FE["frontend/"]
+    fm["main.js y páginas"]
+    fa["api.js, antiCheatClient.js"]
+  end
+  subgraph GL["game-logic/ (compartido)"]
+    gl["Game, Tetromino, random, puntaje"]
+  end
+  subgraph BE["backend/src/"]
+    rt["routes/"] --> ct["controllers/"]
+    ct --> sv["services/<br/>anticheat, registroPuntajes"]
+    ct --> rp["repositories/"]
+    sv --> rp
+    rp --> db["db/<br/>Pool + SQL de init"]
+    mw["middleware/<br/>auth, error"]
+  end
+  fm --> gl
+  sv --> gl
+  fa -. "HTTP / WS" .-> rt
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+    // Mini tetrominós (4×2)
+    const SHAPES = {
+      I: "XXXX....", O: ".XX..XX.", T: "XXX..X..", S: ".XX.XX..",
+      Z: "XX...XX.", J: "X...XXX.", L: "..X.XXX."
+    };
+    document.querySelectorAll('.tm[data-s]').forEach(el => {
+      if (el.dataset.c) el.style.setProperty('--c', el.dataset.c);
+      SHAPES[el.dataset.s].split('').forEach(ch => {
+        const i = document.createElement('i');
+        if (ch === '.') i.className = 'e';
+        el.appendChild(i);
+      });
+    });
+
+    const endLine = document.getElementById('end-line');
+    ['I','I','I','I','O','O','T','T','T','L'].forEach(k => {
+      const i = document.createElement('i'); i.style.background = `var(--${k})`; endLine.appendChild(i);
+    });
+
+    const MAP = [
+      "..........", "..........", "....TTT...", ".....T....",
+      "..........", "..........", "..........", "..........", "..........",
+      "........L.", "OO....ZZL.", "OOJ..SSZZL", "IIJJJSS.LL",
+      "IIIISSOOLL"
+    ];
+    const well = document.getElementById('well');
+    MAP.forEach((row, r) => {
+      row.split('').forEach(ch => {
+        const i = document.createElement('i');
+        if (ch !== '.') { i.className = 'f'; i.style.setProperty('--c', `var(--${ch})`); }
+        if (r === MAP.length - 1) i.classList.add('clear');
+        well.appendChild(i);
+      });
+    });
+
+    // Los diagramas se renderizan antes de iniciar Reveal para que midan bien el texto
+    mermaid.initialize({
+      startOnLoad: false,
+      sequence: { mirrorActors: false, width: 200, actorMargin: 70, messageMargin: 22, boxMargin: 6, messageFontSize: 17, actorFontSize: 17, noteFontSize: 16 },
+      theme: "base",
+      fontFamily: "IBM Plex Sans, Helvetica, sans-serif",
+      themeVariables: {
+        fontSize: "17px",
+        primaryColor: "#FBFAF6", primaryBorderColor: "#2F5DA8", primaryTextColor: "#1C2230",
+        lineColor: "#646B7A", secondaryColor: "#EAF1FA", tertiaryColor: "#F4F2EC",
+        clusterBkg: "#F7F5EF", clusterBorder: "#D9D5CA",
+        actorBkg: "#FBFAF6", actorBorder: "#2F5DA8", noteBkgColor: "#FFF6DD"
+      }
+    });
+    try { await document.fonts.ready; } catch (e) {}
+    for (const box of document.querySelectorAll('[data-diagram]')) {
+      const fuente = document.getElementById(box.dataset.diagram).textContent;
+      try {
+        const { svg } = await mermaid.render('svg-' + box.dataset.diagram, fuente);
+        box.innerHTML = svg;
+      } catch (err) {
+        console.error('Mermaid', box.dataset.diagram, err);
+        box.innerHTML = '<p class="text-muted">No se pudo dibujar el diagrama (revisa la conexión a internet).</p>';
+      }
+    }
+
+    Reveal.initialize({
+      width: 1280, height: 720, margin: 0,
+      controls: true, progress: true, hash: true,
+      slideNumber: (s) => {
+        const n = Reveal.getIndices(s).h + 1, t = Reveal.getHorizontalSlides().length;
+        return [String(n).padStart(2, '0') + ' / ' + String(t).padStart(2, '0')];
+      },
+      transition: 'fade', transitionSpeed: 'fast', center: false,
+      plugins: [ RevealNotes ]
+    });
+    const marcarPortada = e => document.body.classList.toggle('is-cover', e.currentSlide.id === 'cover');
+    Reveal.on('slidechanged', marcarPortada);
+    Reveal.on('ready', marcarPortada);
+  </script>
+</body>
+</html>
